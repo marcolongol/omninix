@@ -98,7 +98,7 @@
         darwin hosts (${toString (lib.attrNames darwinHosts)}) need a nix-darwin flake input:
 
           inputs.nix-darwin = {
-            url = "github:nix-darwin/nix-darwin/nix-darwin-26.05";
+            url = "github:nix-darwin/nix-darwin/nix-darwin-26.11";
             inputs.nixpkgs.follows = "nixpkgs";
           };'';
     unknownSettings = lib.attrNames (removeAttrs settings (["inputs"] ++ lib.attrNames defaults));
