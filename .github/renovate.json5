@@ -20,6 +20,16 @@
   },
   packageRules: [
     {
+      // Renovate can't rewrite the nixos-26.05 branch name in flake.nix: it
+      // stops with "update failure" and the update shows as errored on the
+      // dashboard. Moving to a new NixOS release stays a manual change;
+      // flake.lock still gets refreshed for the current release.
+      matchManagers: ["nix"],
+      matchDepNames: ["nixpkgs"],
+      matchUpdateTypes: ["major", "minor"],
+      enabled: false,
+    },
+    {
       // A NixOS release (nixos-26.05 -> 26.11) is a deliberate bump.
       matchManagers: ["nix"],
       matchUpdateTypes: ["major", "minor"],
