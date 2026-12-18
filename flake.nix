@@ -5,7 +5,7 @@
   # of every flake that uses it. The checks' inputs live in dev/flake.nix.
   inputs = {
     flake-parts.url = "github:hercules-ci/flake-parts";
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     systems.url = "github:nix-systems/default";
   };
 
