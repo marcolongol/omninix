@@ -71,3 +71,6 @@ jobs:
           RENOVATE_DRY_RUN: "${{ inputs.dryRun }}"
           RENOVATE_INTERNAL_CHECKS_FILTER: strict
           RENOVATE_PLATFORM_COMMIT: enabled
+          # Lets the NixOS release PR re-lock nixpkgs (postUpgradeTasks in
+          # marcolongol/renovate-config:nix.json5)
+          RENOVATE_ALLOWED_COMMANDS: '["^nix flake update nixpkgs$"]'
