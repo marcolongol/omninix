@@ -4,25 +4,21 @@
 // and the GitHub Actions.
 {
   $schema: "https://docs.renovatebot.com/renovate-schema.json",
-  extends: ["config:recommended", ":dependencyDashboard", ":semanticCommits"],
+  extends: [
+    "github>marcolongol/renovate-config:default.json5",
+    // Minor, patch, pin and digest updates merge once CI is green
+    "github>marcolongol/renovate-config:automerge-minor.json5",
+    "github>marcolongol/renovate-config:nix.json5",
+  ],
 
-  nix: {enabled: true},
-
-  // Lock refreshes and minor action bumps merge once CI is green. Renovate
-  // checks the status itself, so no branch protection is needed.
+  // Renovate checks the status itself before it merges.
   platformAutomerge: false,
   lockFileMaintenance: {
     enabled: true,
     automerge: true,
-    postUpdateOptions: ["nixFlakeUpdate"],
     schedule: ["before 6am on monday"],
   },
   packageRules: [
-    {
-      matchManagers: ["github-actions"],
-      matchUpdateTypes: ["digest", "patch", "minor"],
-      automerge: true,
-    },
     {
       // A NixOS release (nixos-26.05 -> 26.11) is a deliberate bump.
       matchManagers: ["nix"],
@@ -30,7 +26,4 @@
       automerge: false,
     },
   ],
-
-  timezone: "America/Los_Angeles",
-  labels: ["dependencies"],
 }
