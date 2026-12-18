@@ -11,8 +11,6 @@
     "github>marcolongol/renovate-config:nix.json5",
   ],
 
-  // Renovate checks the status itself before it merges.
-  platformAutomerge: false,
   lockFileMaintenance: {
     enabled: true,
     automerge: true,
