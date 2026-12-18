@@ -44,6 +44,19 @@ jobs:
           OP_CONNECT_TOKEN: ${{ secrets.OP_CONNECT_TOKEN }}
           ANTHROPIC_API_KEY: op://homelab/CLAUDE/GITHUB_CI_KEY
 
+      # TEMPORARY (debug): shows which kind of key 1Password Connect returns
+      # (first 10 characters and length only) and whether the API accepts it
+      - name: Check Anthropic API key
+        env:
+          KEY: ${{ steps.op.outputs.ANTHROPIC_API_KEY }}
+        run: |
+          echo "prefix: ${KEY:0:10} length: ${#KEY}"
+          curl -sS -o /tmp/r.json -w 'HTTP %{http_code}\n' https://api.anthropic.com/v1/messages \
+            -H "x-api-key: $KEY" -H 'anthropic-version: 2023-06-01' \
+            -H 'content-type: application/json' \
+            -d '{"model":"claude-haiku-5-5","max_tokens":5,"messages":[{"role":"user","content":"hi"}]}'
+          jq -c '{type, error}' /tmp/r.json
+
       - name: Review with Claude
         uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
         with:
@@ -51,6 +64,9 @@ jobs:
           anthropic_api_key: ${{ steps.op.outputs.ANTHROPIC_API_KEY }}
           # Renovate runs as this GitHub App; only it may trigger a review
           allowed_bots: marcolongol[bot]
+          # TEMPORARY (debug): prints Claude's full output, including the API
+          # error; remove once the review works, since the log is public
+          show_full_output: true
           prompt: |
             REPO: ${{ github.repository }}
             PR NUMBER: ${{ github.event.pull_request.number }}
