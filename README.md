@@ -3,6 +3,7 @@
 # OmniNix
 
 [![CI](https://img.shields.io/github/actions/workflow/status/marcolongol/omninix/ci.yml?branch=main&label=CI&style=flat-square)](https://github.com/marcolongol/omninix/actions/workflows/ci.yml?query=branch%3Amain)
+[![Release](https://img.shields.io/github/v/release/marcolongol/omninix?include_prereleases&sort=semver&style=flat-square)](https://github.com/marcolongol/omninix/releases)
 [![License](https://img.shields.io/github/license/marcolongol/omninix?style=flat-square)](LICENSE)
 [![Renovate](https://img.shields.io/badge/renovate-enabled-brightgreen?logo=renovatebot&style=flat-square)](https://github.com/marcolongol/omninix/issues/12)
 <br>
