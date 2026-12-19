@@ -16,7 +16,7 @@
     };
 
     omninix = {
-      url = "github:marcolongol/omninix";
+      url = "github:marcolongol/omninix/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.flake-parts.follows = "flake-parts";
     };

@@ -22,7 +22,7 @@ attribute first. Hosts you haven't moved stay where they are; both sets of
 
 ```nix
 inputs.omninix = {
-  url = "github:marcolongol/omninix";
+  url = "github:marcolongol/omninix/release-26.11";
   inputs.nixpkgs.follows = "nixpkgs";
   inputs.flake-parts.follows = "flake-parts";
 };

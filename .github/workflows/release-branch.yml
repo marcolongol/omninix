@@ -1,0 +1,39 @@
+name: Release branch
+
+# Keeps release-YY.MM, the branch consumers pin, at main while main is on
+# that NixOS release. The name comes from the nixpkgs ref in flake.lock, so
+# when the NixOS release bump lands, the next push starts release-<new> and
+# the old branch stops moving: from then on it only gets fixes, by PR.
+#
+# The push never forces: if the release branch got a commit main doesn't
+# have, this fails instead of dropping it.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-branch
+  cancel-in-progress: false
+
+jobs:
+  advance:
+    name: Advance the release branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Fast-forward release-YY.MM to main
+        run: |
+          ref=$(jq -r '.nodes.nixpkgs.original.ref' flake.lock)
+          if [[ ! $ref =~ ^nixos-[0-9]{2}\.[0-9]{2}$ ]]; then
+            echo "::error::nixpkgs follows '$ref', not a NixOS release branch (nixos-YY.MM)"
+            exit 1
+          fi
+          branch="release-${ref#nixos-}"
+          git push origin "HEAD:refs/heads/$branch"
+          echo "$branch is at $(git rev-parse --short HEAD)" >> "$GITHUB_STEP_SUMMARY"
