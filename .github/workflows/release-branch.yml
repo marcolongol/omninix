@@ -52,8 +52,12 @@ jobs:
           permission-contents: write
           permission-workflows: write
 
+      # Full history and every branch: git only pushes a fast-forward it can
+      # check, so it needs the release branch's current commit and how main
+      # gets there from it
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          fetch-depth: 0
           token: ${{ steps.app-token.outputs.token }}
 
       - name: Fast-forward release-YY.MM to main
