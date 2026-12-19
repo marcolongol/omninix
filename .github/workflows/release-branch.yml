@@ -7,13 +7,17 @@ name: Release branch
 #
 # The push never forces: if the release branch got a commit main doesn't
 # have, this fails instead of dropping it.
+#
+# It pushes as the marcolongol GitHub App, not with GITHUB_TOKEN: GitHub
+# refuses a push that changes .github/workflows/ unless the token has the
+# workflows permission, which GITHUB_TOKEN can't get, so a Renovate bump of
+# a pinned action would otherwise stop the branch.
 on:
   push:
     branches: [main]
   workflow_dispatch:
 
-permissions:
-  contents: write
+permissions: {}
 
 concurrency:
   group: release-branch
@@ -25,7 +29,32 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      - name: Load secrets
+        id: op
+        uses: 1password/load-secrets-action@55bb48c218ea7595f76ba4566718d9d09d9ab9c8 # v5
+        with:
+          export-env: false
+          # 1Password CLI has no Renovate datasource; bump manually
+          version: '2.42.0'
+        env:
+          OP_CONNECT_HOST: ${{ secrets.OP_CONNECT_HOST }}
+          OP_CONNECT_TOKEN: ${{ secrets.OP_CONNECT_TOKEN }}
+          BOT_APP_ID: op://homelab/GITHUB/GITHUB_APP_ID
+          BOT_APP_PRIVATE_KEY: op://homelab/GITHUB/GITHUB_APP_PRIVATE_KEY
+
+      # Scoped to this repository: push branches, including workflow files.
+      - name: Generate token
+        id: app-token
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          app-id: ${{ steps.op.outputs.BOT_APP_ID }}
+          private-key: ${{ steps.op.outputs.BOT_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-workflows: write
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          token: ${{ steps.app-token.outputs.token }}
 
       - name: Fast-forward release-YY.MM to main
         run: |
