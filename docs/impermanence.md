@@ -76,8 +76,7 @@ On every boot, before the root is mounted, the old root subvolume moves to
 older than `keepDays` are deleted.
 
 It needs `/` on **btrfs**, mounted with `subvol=<name>`, and a systemd initrd
-(`boot.initrd.systemd.enable = true` on NixOS 26.05; from 26.11 it's the only
-kind). The build checks all of it, and refuses:
+(the only kind since NixOS 26.11). The build checks all of it, and refuses:
 
 - a root mounted by `subvolid=` only, the btrfs top level, or a nested name;
 - any other mount (like `/home`) that uses the root subvolume or one under it;

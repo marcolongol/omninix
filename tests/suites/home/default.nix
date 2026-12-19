@@ -58,7 +58,7 @@ in {
 
   testStateVersionDefault = {
     expr = (homes {enabled = ["bob"];}).bob.home.stateVersion;
-    expected = "26.05";
+    expected = "26.11";
   };
 
   testUserCanSetStateVersion = {

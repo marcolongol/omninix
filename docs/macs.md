@@ -9,7 +9,7 @@ directories, as `darwinConfigurations.<name>`.
 ```nix
 # flake.nix
 inputs.nix-darwin = {
-  url = "github:nix-darwin/nix-darwin/nix-darwin-26.05";
+  url = "github:nix-darwin/nix-darwin/nix-darwin-26.11";
   inputs.nixpkgs.follows = "nixpkgs";
 };
 
@@ -31,7 +31,7 @@ nix flake new -t github:marcolongol/omninix#darwin-host hosts/macbook
 The first time, on the Mac (before `darwin-rebuild` is installed):
 
 ```bash
-sudo nix run nix-darwin/nix-darwin-26.05#darwin-rebuild -- switch --flake .#macbook
+sudo nix run nix-darwin/nix-darwin-26.11#darwin-rebuild -- switch --flake .#macbook
 ```
 
 Afterwards, `sudo darwin-rebuild switch --flake .#macbook`.
@@ -66,12 +66,12 @@ Users and profiles work unchanged.
 ## Packages
 
 Macs are built from the flake's `nixpkgs`, with your packages and overlays,
-like NixOS hosts. nix-darwin recommends the `nixpkgs-26.05-darwin` branch for
+like NixOS hosts. nix-darwin recommends the `nixpkgs-26.11` branch for
 Macs; to use it without moving your NixOS hosts, give the Macs their own
 input:
 
 ```nix
-inputs.nixpkgs-darwin.url = "github:nixos/nixpkgs/nixpkgs-26.05-darwin";
+inputs.nixpkgs-darwin.url = "github:nixos/nixpkgs/nixpkgs-26.11";
 
 omninix.hostInputs.macbook.nixpkgs = inputs.nixpkgs-darwin;
 ```
