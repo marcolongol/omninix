@@ -2,6 +2,13 @@
 
 # OmniNix
 
+[![CI](https://img.shields.io/github/actions/workflow/status/marcolongol/omninix/ci.yml?branch=main&label=CI&style=flat-square)](https://github.com/marcolongol/omninix/actions/workflows/ci.yml?query=branch%3Amain)
+[![License](https://img.shields.io/github/license/marcolongol/omninix?style=flat-square)](LICENSE)
+[![Renovate](https://img.shields.io/badge/renovate-enabled-brightgreen?logo=renovatebot&style=flat-square)](https://github.com/marcolongol/omninix/issues/12)
+<br>
+[![Built with Nix](https://img.shields.io/badge/built%20with-Nix-5277C3?logo=nixos&logoColor=white&style=flat-square)](https://nixos.org)
+[![nixpkgs](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmarcolongol%2Fomninix%2Fmain%2Fflake.lock&query=%24.nodes.nixpkgs.original.ref&label=nixpkgs&logo=nixos&logoColor=white&color=5277C3&style=flat-square)](flake.nix)
+
 Run a fleet of NixOS machines, Macs and Home Manager users from a few plain
 directories: **hosts**, **users**, **roles** and **profiles**. Secure defaults
 included.
