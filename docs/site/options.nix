@@ -55,7 +55,7 @@
     .options;
 
   home =
-    (lib.omninix.mkHomeConfigurations (settings {users.example = {};}))
+    (lib.omninix.mkHomeConfigurations (settings {users.example.home.stateVersion = "26.11";}))
     .example
     .options;
 

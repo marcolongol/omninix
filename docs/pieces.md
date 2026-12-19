@@ -82,8 +82,12 @@ omninix.defaultUserGroups = ["networkmanager"];           # every user on this h
 
 Every active user gets a Home Manager home (with the `home-manager` input),
 built from their file when they have one. Homes share the host's packages and
-install into the user's profile. `home.stateVersion` defaults to `"26.11"`;
-set it in the user file to keep an older one.
+install into the user's profile.
+
+Each home needs `home.stateVersion`, and OmniNix doesn't pick one for you: set
+it in the user's file to the Home Manager release the home started on, and keep
+it there. A new release never changes it behind your back, and a user without
+one gets an error that says where to set it.
 
 The same file also builds on its own, for a machine without NixOS:
 

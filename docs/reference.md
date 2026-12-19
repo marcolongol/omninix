@@ -42,7 +42,6 @@ All of these are defaults: set the option yourself to change it.
 | every host | `nixpkgs.hostPlatform` | `hostSystems.<host>` or `defaultSystem` |
 | NixOS hosts with active users | `users.mutableUsers` | `false` |
 | Macs with one active user | `system.primaryUser` | that user |
-| every home | `home.stateVersion` | `"26.11"` |
 | standalone homes | `home.username`, `home.homeDirectory` | the user's name; `/home/<name>`, `/Users/<name>` on darwin, `/root` |
 | hosts with secrets | `sops.defaultSopsFile` | `secrets/<host>.yaml` |
 | homes with secrets | `sops.defaultSopsFile` | `secrets/users/<user>.yaml` |

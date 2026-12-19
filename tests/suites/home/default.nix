@@ -12,9 +12,10 @@
     enabled,
     users ? {},
     withHomeManager ? true,
+    homeStateVersion ? true,
   }:
     (evalHosts {
-      inherit users;
+      inherit users homeStateVersion;
       inputs =
         if withHomeManager
         then inputs
@@ -56,9 +57,15 @@ in {
     expected = ["bob"];
   };
 
-  testStateVersionDefault = {
-    expr = (homes {enabled = ["bob"];}).bob.home.stateVersion;
-    expected = "26.11";
+  # No default: a home without one fails, instead of silently following
+  # OmniNix's releases.
+  testStateVersionRequired = {
+    expr =
+      (builtins.tryEval (homes {
+        enabled = ["bob"];
+        homeStateVersion = false;
+      }).bob.home.stateVersion).success;
+    expected = false;
   };
 
   testUserCanSetStateVersion = {

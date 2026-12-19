@@ -12,11 +12,10 @@ in {
   testIdentityFromName = {
     expr = let
       c = (homes {users.alice = {};}).alice;
-    in {inherit (c.home) username homeDirectory stateVersion;};
+    in {inherit (c.home) username homeDirectory;};
     expected = {
       username = "alice";
       homeDirectory = "/home/alice";
-      stateVersion = "26.11";
     };
   };
 

@@ -14,7 +14,10 @@
     lib.omninix.nixosHostEvalArgs {
       inherit inputs;
       secretsPath = ./secrets;
-      users.alice = {home.file.greeting.text = "hi";};
+      users.alice = {
+        home.stateVersion = "26.11";
+        home.file.greeting.text = "hi";
+      };
     } "machine" {
       system.stateVersion = "26.11";
       omninix.hostUsers.alice = {

@@ -5,7 +5,7 @@
   #
   # Each home gets:
   #   - fleet.homeModulesFor <name> (profiles, home modules, the user's file,
-  #     the stateVersion default, sops-nix)
+  #     the missing-stateVersion error, sops-nix)
   #   - home.username = its name, and home.homeDirectory = /root for root,
   #     /Users/<name> on darwin, /home/<name> otherwise (all mkDefault)
   #   - pkgs for its system, with the fleet's overlays applied by Home

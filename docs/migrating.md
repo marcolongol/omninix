@@ -89,6 +89,7 @@ Remove the host from your own `flake.nixosConfigurations`.
 Move what you had under `home-manager.users.alice` into `users/alice.nix`, a
 plain Home Manager module, and delete it from the host. `omninix.hostUsers.alice`
 now brings it in, and it also builds on its own as `homeConfigurations.alice`.
+Keep its `home.stateVersion` in that file: OmniNix doesn't set one.
 
 OmniNix sets `home-manager.useGlobalPkgs` and `useUserPackages` to `true`;
 remove yours if they differ. It doesn't set `backupFileExtension`: if you
