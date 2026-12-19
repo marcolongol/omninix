@@ -134,9 +134,14 @@
       ++ lib.optional (s.users ? ${name}) s.users.${name}
       ++ [
         {
-          # Frozen: never bump this with the nixpkgs pin, or users who don't
-          # set it would silently move to a newer stateVersion.
-          home.stateVersion = lib.mkDefault "26.11";
+          # No default: a default would have to move with each release, and
+          # every home that relied on it would silently change stateVersion.
+          # Only read when the user's own config doesn't set one.
+          home.stateVersion = lib.mkDefault (throw ''
+            OmniNix: ${name}'s home has no home.stateVersion. Set it in
+            users/${name}.nix to the Home Manager release this home started
+            on (for a new user, the current one), and keep it there:
+              home.stateVersion = "26.11";'');
         }
         ../modules/shared/requirements.nix
         ../modules/home/persistence.nix

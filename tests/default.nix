@@ -14,13 +14,33 @@
   lib,
   inputs,
 }: let
+  # OmniNix has no home.stateVersion default, so the fleet builders the tests
+  # call give every home one: above mkDefault (OmniNix's error) and below a
+  # user file's own value. Left out without a home-manager input, and with
+  # `homeStateVersion = false`, to test the error.
+  lib' =
+    lib
+    // {
+      omninix =
+        lib.omninix
+        // lib.genAttrs ["mkNixosConfigurations" "mkDarwinConfigurations" "mkHomeConfigurations"] (fn: args:
+          lib.omninix.${fn} (removeAttrs args ["homeStateVersion"]
+            // {
+              homeModules =
+                (args.homeModules or {})
+                // lib.optionalAttrs ((args.homeStateVersion or true) && args.inputs ? home-manager) {
+                  homeStateVersion = {home.stateVersion = lib.mkOverride 999 "26.11";};
+                };
+            }));
+    };
+
   # Build test hosts with mkNixosConfigurations and return each one's
   # evaluated config. Each host is wrapped with a stateVersion, which NixOS
   # warns about when unset.
   #
   # Example: (evalHosts {hosts.laptop = {};}).laptop.networking.hostName
   evalHosts = args:
-    lib.mapAttrs (_: host: host.config) (lib.omninix.mkNixosConfigurations ({inherit inputs;}
+    lib.mapAttrs (_: host: host.config) (lib'.omninix.mkNixosConfigurations ({inherit inputs;}
       // args
       // {
         hosts =
@@ -51,11 +71,12 @@
   mkSuite = name: tests: let
     failures = lib.runTests tests;
 
-    report = lib.concatMapStringsSep "\n" (f: ''
-      ✗ ${f.name}
-          expected: ${lib.generators.toPretty {multiline = false;} f.expected}
-          got:      ${lib.generators.toPretty {multiline = false;} f.result}'')
-    failures;
+    report =
+      lib.concatMapStringsSep "\n" (f: ''
+        ✗ ${f.name}
+            expected: ${lib.generators.toPretty {multiline = false;} f.expected}
+            got:      ${lib.generators.toPretty {multiline = false;} f.result}'')
+      failures;
   in
     pkgs.runCommand "omninix-tests-${name}" {
       inherit report;
@@ -71,11 +92,19 @@
     '';
 
   suites =
-    lib.mapAttrs (name: suite: mkSuite name (import suite {inherit lib inputs evalHosts evalFlake failures;}))
+    lib.mapAttrs (name: suite:
+      mkSuite name (import suite {
+        lib = lib';
+        inherit inputs evalHosts evalFlake failures;
+      }))
     (lib.omninix.discoverNixFiles ["default.nix"] ./suites);
 
   builds =
-    lib.concatMapAttrs (_: build: import build {inherit pkgs lib inputs;})
+    lib.concatMapAttrs (_: build:
+      import build {
+        lib = lib';
+        inherit pkgs inputs;
+      })
     (lib.omninix.discoverNixFiles ["default.nix"] ./builds);
 in
   suites // builds
