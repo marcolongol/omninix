@@ -54,3 +54,22 @@ jobs:
       - name: Evaluate all systems
         if: matrix.system == 'x86_64-linux'
         run: nix flake check --no-build --all-systems
+
+  # The one check the main ruleset requires. It passes only when every job
+  # above passed, so adding or renaming a job never needs a ruleset change.
+  check:
+    name: Check
+    if: always()
+    needs: [checks]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: All jobs passed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Results: $RESULTS"
+          for result in $RESULTS; do
+            [ "$result" = success ] || exit 1
+          done
