@@ -16,7 +16,7 @@
       secretsPath = ./secrets;
       users.alice = {home.file.greeting.text = "hi";};
     } "machine" {
-      system.stateVersion = "26.05";
+      system.stateVersion = "26.11";
       omninix.hostUsers.alice = {
         enable = true;
         extraGroups = ["wheel"];

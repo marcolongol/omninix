@@ -15,7 +15,7 @@
       roles.impermanent = inputs.self.roles.impermanent;
       hosts.wipe = {
         imports = [extra];
-        system.stateVersion = "26.05";
+        system.stateVersion = "26.11";
         boot.initrd.systemd.enable = true;
         fileSystems."/" = {
           device = "/dev/disk/by-label/nixos";

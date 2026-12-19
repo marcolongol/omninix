@@ -32,7 +32,7 @@
     (lib.attrByPath path {}
       (lib.omninix.mkNixosConfigurations {
         inherit inputs;
-        hosts.${host} = {system.stateVersion = "26.05";};
+        hosts.${host} = {system.stateVersion = "26.11";};
         secretsPath = secrets;
       }).${
         host

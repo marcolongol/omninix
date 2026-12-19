@@ -55,7 +55,7 @@ in the host itself:
 # hosts/ct/default.nix
 {modulesPath, ...}: {
   imports = ["${modulesPath}/virtualisation/proxmox-lxc.nix"];
-  system.stateVersion = "26.05";
+  system.stateVersion = "26.11";
 
   # Keep the host's OmniNix name; otherwise Proxmox sets the hostname.
   proxmoxLXC.manageHostName = true;

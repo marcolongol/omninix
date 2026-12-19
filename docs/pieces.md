@@ -27,7 +27,7 @@ nix flake new -t github:marcolongol/omninix#host hosts/laptop
 # hosts/laptop/default.nix
 {
   imports = [./hardware-configuration.nix];
-  system.stateVersion = "26.05";
+  system.stateVersion = "26.11";
 
   roles.docker.enable = true;
   omninix.hostUsers.alice = {
@@ -82,7 +82,7 @@ omninix.defaultUserGroups = ["networkmanager"];           # every user on this h
 
 Every active user gets a Home Manager home (with the `home-manager` input),
 built from their file when they have one. Homes share the host's packages and
-install into the user's profile. `home.stateVersion` defaults to `"26.05"`;
+install into the user's profile. `home.stateVersion` defaults to `"26.11"`;
 set it in the user file to keep an older one.
 
 The same file also builds on its own, for a machine without NixOS:
