@@ -46,7 +46,7 @@ and no new syntax.
       inputs.nixpkgs.follows = "nixpkgs";
     };
     omninix = {
-      url = "github:marcolongol/omninix";
+      url = "github:marcolongol/omninix/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.flake-parts.follows = "flake-parts";
     };
@@ -151,11 +151,16 @@ Other projects may fit better:
 - **[Snowfall Lib](https://github.com/snowfallorg/lib)**: directory conventions
   for systems, homes, modules and packages, on its own `mkFlake`.
 
-## Status
+## Versions
 
-Not released yet: `main` may change without notice. Tested against the current
-NixOS stable release, with nix-darwin hosts and standalone Home Manager.
-Feedback and ideas are welcome in the issues.
+OmniNix follows NixOS releases. `release-26.11` works with NixOS 26.11, Home
+Manager `release-26.11` and nix-darwin `nix-darwin-26.11`: pin it as above,
+and move to the next one when you upgrade NixOS.
+
+Changes land on `main` first. While `main` is on the current NixOS release,
+`release-26.11` moves with it; once `main` moves to the next release,
+`release-26.11` only gets fixes. Everything is tested against nix-darwin hosts
+and standalone Home Manager too. Feedback and ideas are welcome in the issues.
 
 ## License
 
