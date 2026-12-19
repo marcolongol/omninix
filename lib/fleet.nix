@@ -139,7 +139,7 @@
           # Only read when the user's own config doesn't set one.
           home.stateVersion = lib.mkDefault (throw ''
             OmniNix: ${name}'s home has no home.stateVersion. Set it in
-            users/${name}.nix to the Home Manager release this home started
+            ${name}'s config to the Home Manager release this home started
             on (for a new user, the current one), and keep it there:
               home.stateVersion = "26.11";'');
         }
