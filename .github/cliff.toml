@@ -1,0 +1,39 @@
+# Release notes for the Release workflow (.github/workflows/release.yml),
+# from the conventional commits since the previous release tag.
+# Try it: nix run --inputs-from . nixpkgs#git-cliff -- --config .github/cliff.toml --unreleased --tag 26.11.0
+
+[changelog]
+# Only the body: the GitHub release has its own title
+header = ""
+body = """
+{% for group, commits in commits | group_by(attribute="group") %}
+### {{ group | striptags | trim | upper_first }}
+{% for commit in commits %}
+- {% if commit.scope %}**{{ commit.scope }}:** {% endif %}\
+{% if commit.breaking %}**Breaking:** {% endif %}\
+{{ commit.message | upper_first }} \
+([{{ commit.id | truncate(length=7, end="") }}](https://github.com/marcolongol/omninix/commit/{{ commit.id }}))\
+{% endfor %}
+{% endfor %}
+"""
+footer = ""
+trim = true
+
+[git]
+conventional_commits = true
+filter_unconventional = true
+# Release tags only: YY.MM.N
+tag_pattern = "^[0-9]{2}\\.[0-9]{2}\\.[0-9]+$"
+sort_commits = "oldest"
+# The HTML comments only order the groups
+commit_parsers = [
+  { message = "^feat", group = "<!-- 0 -->Features" },
+  { message = "^fix", group = "<!-- 1 -->Fixes" },
+  { message = "^perf", group = "<!-- 2 -->Performance" },
+  { message = "^refactor", group = "<!-- 3 -->Refactors" },
+  { message = "^docs", group = "<!-- 4 -->Documentation" },
+  # Dependency bumps (Renovate), CI and the rest stay out of the notes, even
+  # when marked breaking: an action's major version doesn't break users
+  { message = ".*", skip = true },
+]
+protect_breaking_commits = false

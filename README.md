@@ -159,8 +159,12 @@ and move to the next one when you upgrade NixOS.
 
 Changes land on `main` first. While `main` is on the current NixOS release,
 `release-26.11` moves with it; once `main` moves to the next release,
-`release-26.11` only gets fixes. Everything is tested against nix-darwin hosts
-and standalone Home Manager too. Feedback and ideas are welcome in the issues.
+`release-26.11` only gets fixes. Each release of the branch (26.11.0, 26.11.1
+and so on) is tagged, with its notes on
+[GitHub](https://github.com/marcolongol/omninix/releases).
+
+Everything is tested against nix-darwin hosts and standalone Home Manager too.
+Feedback and ideas are welcome in the issues.
 
 ## License
 

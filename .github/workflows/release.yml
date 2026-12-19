@@ -1,0 +1,120 @@
+name: Release
+
+# Tags and publishes a GitHub release of the release-YY.MM branch it runs
+# on, with notes from the conventional commits since the previous release
+# (git-cliff, configured in .github/cliff.toml). Start it from release-YY.MM; it
+# defaults to a dry run that only shows the version and the notes.
+#
+# Versions are YY.MM.N: the first release of release-26.11 is 26.11.0, and
+# each later run with new commits on the branch makes the next N. Nothing
+# is committed, so the Release branch workflow can keep fast-forwarding the
+# branch.
+on:
+  workflow_dispatch:
+    inputs:
+      dryRun:
+        type: boolean
+        description: Dry run (show the version and notes without tagging or publishing)
+        default: true
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Only release from a release branch
+        if: ${{ !startsWith(github.ref, 'refs/heads/release-') }}
+        run: |
+          echo "::error::Start the workflow from a release-YY.MM branch, not ${GITHUB_REF_NAME}"
+          exit 1
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+
+      - name: Pick the version
+        id: version
+        run: |
+          series=${GITHUB_REF_NAME#release-}
+          if [[ ! $series =~ ^[0-9]{2}\.[0-9]{2}$ ]]; then
+            echo "::error::${GITHUB_REF_NAME} isn't a release-YY.MM branch"
+            exit 1
+          fi
+          last=$(git tag --list "$series.*" --sort=-v:refname | head -n1)
+          if [ -z "$last" ]; then
+            next="$series.0"
+          elif [ -z "$(git rev-list "$last..HEAD")" ]; then
+            echo "::error::Nothing new on ${GITHUB_REF_NAME} since $last"
+            exit 1
+          else
+            next="$series.$((${last##*.} + 1))"
+          fi
+          echo "next=$next" >> "$GITHUB_OUTPUT"
+          echo "Releasing $next (previous: ${last:-none})"
+
+      # git-cliff from the nixpkgs OmniNix itself is locked to
+      - name: Write the notes
+        env:
+          NEXT: ${{ steps.version.outputs.next }}
+        run: |
+          nix run --inputs-from . nixpkgs#git-cliff -- --config .github/cliff.toml --unreleased --tag "$NEXT" --output notes.md
+          if ! grep -q '^- ' notes.md; then
+            echo "Dependency and CI updates only." >> notes.md
+          fi
+          {
+            echo "## OmniNix $NEXT"
+            cat notes.md
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # The bot App's ID and key, as step outputs so later steps never see them
+      - name: Load secrets
+        if: ${{ !inputs.dryRun }}
+        id: op
+        uses: 1password/load-secrets-action@55bb48c218ea7595f76ba4566718d9d09d9ab9c8 # v5
+        with:
+          export-env: false
+          # 1Password CLI has no Renovate datasource; bump manually
+          version: '2.42.0'
+        env:
+          OP_CONNECT_HOST: ${{ secrets.OP_CONNECT_HOST }}
+          OP_CONNECT_TOKEN: ${{ secrets.OP_CONNECT_TOKEN }}
+          BOT_APP_ID: op://homelab/GITHUB/GITHUB_APP_ID
+          BOT_APP_PRIVATE_KEY: op://homelab/GITHUB/GITHUB_APP_PRIVATE_KEY
+
+      # Tagging a commit that changes .github/workflows/ needs the workflows
+      # permission, which GITHUB_TOKEN can't get
+      - name: Generate token
+        if: ${{ !inputs.dryRun }}
+        id: app-token
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          app-id: ${{ steps.op.outputs.BOT_APP_ID }}
+          private-key: ${{ steps.op.outputs.BOT_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-workflows: write
+
+      - name: Tag and publish
+        if: ${{ !inputs.dryRun }}
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          NEXT: ${{ steps.version.outputs.next }}
+        run: |
+          gh release create "$NEXT" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "OmniNix $NEXT" \
+            --notes-file notes.md
