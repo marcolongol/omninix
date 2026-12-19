@@ -1,14 +1,14 @@
 // Renovate runs from .github/workflows/renovate.yaml, which calls the shared
-// workflow in marcolongol/renovate-config. It updates
+// workflow in marcolongol/.github. It updates
 // flake.lock and dev/flake.lock (the nix manager finds both flake.nix files)
 // and the GitHub Actions.
 {
   $schema: "https://docs.renovatebot.com/renovate-schema.json",
   extends: [
-    "github>marcolongol/renovate-config:default.json5",
+    "github>marcolongol/.github:default.json5",
     // Minor, patch, pin and digest updates merge once CI is green
-    "github>marcolongol/renovate-config:automerge-minor.json5",
-    "github>marcolongol/renovate-config:nix.json5",
+    "github>marcolongol/.github:automerge-minor.json5",
+    "github>marcolongol/.github:nix.json5",
   ],
 
   lockFileMaintenance: {
