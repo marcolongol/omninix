@@ -49,7 +49,9 @@ To keep several overlays in one file, combine them with
 
 Each overlay is also exported as `overlays.<name>`, for other flakes, except
 those under `overlays/internal/`, which apply here only, like
-[other pieces](sharing.md#what-your-flake-exports).
+[other pieces](sharing.md#what-your-flake-exports). `packages` is taken by the
+[packages overlay](#sharing-them), so an overlay with that name has to go in
+`internal/`.
 
 ## Unfree packages
 

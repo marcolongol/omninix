@@ -60,6 +60,12 @@
         hostInputs
         userInputs
         ;
+      # Checked here, where every build reads it: the export is only evaluated
+      # when another flake applies it.
+      overlays =
+        if shareable.overlays.exportable ? packages
+        then throw "OmniNix: overlaysDir has an overlay named `packages`, which is taken by the packages overlay: rename it, or move it to internal/"
+        else shareable.overlays.all;
     };
   fleet = omninixLib.mkFleet settings;
 
@@ -108,7 +114,7 @@ in {
     darwinModulesDir = dirOption "Always-on nix-darwin modules every Mac imports. Exported as `darwinModules`.";
     homeModulesDir = dirOption "Always-on Home Manager modules every home imports. Exported as `homeModules`.";
     packagesDir = dirOption "Packages, one `callPackage` file each (a package asking for `inputs` gets the flake's): pkgs.<name> on every host and home, packages.<system>.<name>, and the shareable overlays.packages.";
-    overlaysDir = dirOption "Overlays, one per file, applied in name order after the packages (so they can override them) on every host and home and in perSystem pkgs. Exported as `overlays.<name>`.";
+    overlaysDir = dirOption "Overlays, one per file, applied in name order after the packages (so they can override them) on every host and home and in perSystem pkgs. Exported as `overlays.<name>`; the name `packages` is taken by the packages overlay.";
     secretsPath = dirOption "sops-nix secrets: `users/<user>.yaml` (key `hashed-password`) is that user's password and their default sops file in Home Manager; `<host>.yaml` is the host's default sops file. Needs a sops-nix input.";
 
     allowUnfree = lib.mkOption {

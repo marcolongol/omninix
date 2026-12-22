@@ -86,6 +86,21 @@ in {
     };
   };
 
+  # `packages` is the packages overlay's name: an overlay file with that name
+  # fails your own hosts, before any other flake uses your exports.
+  testOverlayNamedPackages = {
+    expr = let
+      f = evalFlake {
+        omninix = {
+          hostsDir = fixture + "/hosts";
+          overlaysDir = fixture + "/overlays-clash";
+        };
+      };
+    in
+      (builtins.tryEval f.nixosConfigurations.laptop.pkgs.hello).success;
+    expected = false;
+  };
+
   # overlays.packages: for other flakes. Adds packages and nothing else; a
   # package needing our inputs can't be shared.
   testExportedOverlay = {
