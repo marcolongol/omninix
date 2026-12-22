@@ -93,7 +93,9 @@
       (o.unknownNamesIn s.users {inherit (s) userSystems userInputs;})
       ++ lib.optional (s.secretsPath != null && !(inputs ? sops-nix))
       "secretsPath needs a sops-nix flake input"
-      ++ lib.optional ((s.users != {} || sharedHomeModules != []) && !(inputs ? home-manager))
+      # Shared home modules only count with a host to use them: a flake with
+      # no hosts just exports them, and nothing is silently ignored.
+      ++ lib.optional ((s.users != {} || (sharedHomeModules != [] && s.hosts != {})) && !(inputs ? home-manager))
       "Home Manager modules need a home-manager flake input (user files: ${toString (lib.attrNames s.users)}; shared home modules: ${toString (lib.length sharedHomeModules)})"
       ++ lib.optional (darwinHosts != {} && !(inputs ? nix-darwin)) ''
         darwin hosts (${toString (lib.attrNames darwinHosts)}) need a nix-darwin flake input:
