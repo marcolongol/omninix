@@ -3,7 +3,8 @@
 # each other through `lib.omninix.*`.
 #
 # Internal: OmniNix's supported interface is the flake module
-# (flakeModules.default), which uses this lib by closure.
+# (flakeModules.default), which uses this lib by closure, and the flake's
+# `lib.discover` (modules/flake), the one function exported from here.
 #
 # The files, in the order a flake's settings flow through them:
 {inputs}:
