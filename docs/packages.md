@@ -122,6 +122,10 @@ fails when used instead of silently changing their system. Your `overlaysDir`
 overlays are exported separately, by name, and can replace anything: that's
 what they're for.
 
+A package under `packages/internal/` is yours only. It is `pkgs.<name>` on
+your hosts and in `packages.<system>` like the others, and never in
+`overlays.packages`.
+
 A package that asks for `inputs` gets yours there too, and is built on their
 nixpkgs. (A role or profile is different: in another flake it
 [can't read `inputs`](sharing.md#1-no-inputs).) If one of your inputs tracks
