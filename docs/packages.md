@@ -47,6 +47,10 @@ final: prev: {
 To keep several overlays in one file, combine them with
 `lib.composeManyExtensions`.
 
+Each overlay is also exported as `overlays.<name>`, for other flakes, except
+those under `overlays/internal/`, which apply here only, like
+[other pieces](sharing.md#what-your-flake-exports).
+
 ## Unfree packages
 
 Off by default. For the whole fleet:
@@ -103,4 +107,5 @@ nixpkgs.overlays = [their-fleet.overlays.packages];
 
 It only adds packages: one that would replace a package they already have,
 or that asks for your `inputs`, fails when used instead of silently changing
-their system. `overlaysDir` isn't part of it: those are your own overrides.
+their system. Your `overlaysDir` overlays are exported separately, by name,
+and can replace anything: that's what they're for.

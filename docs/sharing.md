@@ -1,6 +1,6 @@
 # Sharing between flakes
 
-Your roles, profiles and modules can be used by other OmniNix fleets, and
+Your roles, profiles, modules and overlays can be used by other OmniNix fleets, and
 theirs by yours.
 
 ## What your flake exports
@@ -9,6 +9,7 @@ theirs by yours.
 |---|---|
 | `roles`, `profiles` | `rolesDir`, `profilesDir` |
 | `nixosModules`, `darwinModules`, `homeModules` | `nixosModulesDir`, `darwinModulesDir`, `homeModulesDir` |
+| `overlays.<name>` | `overlaysDir` ([details](packages.md#overlays)) |
 | `overlays.packages` | `packagesDir` ([details](packages.md#sharing-them)) |
 
 Two things are never exported:

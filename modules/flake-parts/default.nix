@@ -23,7 +23,6 @@
     hosts = cfg.hostsDir;
     users = cfg.usersDir;
     packages = cfg.packagesDir;
-    overlays = cfg.overlaysDir;
   };
 
   # Shareable pieces, as { all; exportable; }: their internal/ subdirectory
@@ -34,6 +33,7 @@
       nixosModules = cfg.nixosModulesDir;
       darwinModules = cfg.darwinModulesDir;
       homeModules = cfg.homeModulesDir;
+      overlays = cfg.overlaysDir;
     }
     # A role directory may hold only a darwin half.
     // {roles = omninixLib.discoverPieces ["default.nix" "darwin.nix"] cfg.rolesDir;};
@@ -108,7 +108,7 @@ in {
     darwinModulesDir = dirOption "Always-on nix-darwin modules every Mac imports. Exported as `darwinModules`.";
     homeModulesDir = dirOption "Always-on Home Manager modules every home imports. Exported as `homeModules`.";
     packagesDir = dirOption "Packages, one `callPackage` file each (a package asking for `inputs` gets the flake's): pkgs.<name> on every host and home, packages.<system>.<name>, and the shareable overlays.packages.";
-    overlaysDir = dirOption "Overlays, one per file, applied in name order after the packages (so they can override them) on every host and home and in perSystem pkgs.";
+    overlaysDir = dirOption "Overlays, one per file, applied in name order after the packages (so they can override them) on every host and home and in perSystem pkgs. Exported as `overlays.<name>`.";
     secretsPath = dirOption "sops-nix secrets: `users/<user>.yaml` (key `hashed-password`) is that user's password and their default sops file in Home Manager; `<host>.yaml` is the host's default sops file. Needs a sops-nix input.";
 
     allowUnfree = lib.mkOption {
@@ -157,8 +157,9 @@ in {
     (lib.mkIf (shareable.profiles.exportable != {}) {profiles = shareable.profiles.exportable;})
     (lib.mkIf (shareable.darwinModules.exportable != {}) {darwinModules = shareable.darwinModules.exportable;})
     (lib.mkIf (shareable.homeModules.exportable != {}) {homeModules = shareable.homeModules.exportable;})
-    # mkDefault: a flake's own overlays.packages replaces ours.
+    # mkDefault: a flake's own overlays.<name> replaces ours.
     (lib.mkIf (fleet.packages != {}) {overlays.packages = lib.mkDefault (omninixLib.exportOverlay fleet.packages);})
+    (lib.mkIf (shareable.overlays.exportable != {}) {overlays = lib.mapAttrs (_: file: lib.mkDefault (import file)) shareable.overlays.exportable;})
   ];
 
   # perSystem gets the same package set as hosts and homes, so
