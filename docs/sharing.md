@@ -19,7 +19,8 @@ Two things are never exported:
   the others, under their own names, but not exported. Put there what only
   makes sense in your flake: pieces that read your `inputs`, personal values,
   glue between your machines. A name in both a directory and its `internal/`
-  is an error.
+  is an error. An internal package only stays out of `overlays.packages`:
+  `packages.<system>`, your flake's own build, keeps it.
 
   ```
   modules/nixos/
