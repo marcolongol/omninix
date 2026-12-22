@@ -45,6 +45,22 @@ With nothing to build, it needs no `home-manager`, `sops-nix` or `nix-darwin`
 input, whatever it shares: the fleets using your pieces have
 [their own](reference.md#inputs-omninix-needs).
 
+## Your own kinds of pieces
+
+For something OmniNix has no directory option for (nixvim modules, say), use
+its discovery yourself:
+
+```nix
+flake.nixvimModules = inputs.omninix.lib.discover ./plugins;
+# plugins/{git.nix, lsp/default.nix}
+# => { git = ./plugins/git.nix; lsp = ./plugins/lsp; }
+```
+
+Each `<name>.nix` file, and each `<name>/` directory holding a `default.nix`,
+is a piece. A name claimed by both is an error. A `default.nix` directly in
+the directory is a piece too, named `default`, and `internal/` isn't special
+here: what you export is up to you.
+
 ## Using someone else's pieces
 
 Pick them by name, so pieces they add later don't appear on your machines
