@@ -73,18 +73,29 @@ in {
     expected = ["hello-fixture" "inputs-fixture"];
   };
 
+  # overlaysDir's own overlays are exported by name, internal/ ones aren't;
+  # both apply here (testEveryPackageSetHasThem).
+  testExportedOverlays = {
+    expr = {
+      names = lib.attrNames flake.overlays;
+      first = (inputs.nixpkgs.legacyPackages.${system}.extend flake.overlays.a-first).omninixOrder;
+    };
+    expected = {
+      names = ["a-first" "packages"];
+      first = ["a"];
+    };
+  };
+
   # overlays.packages: for other flakes. Adds packages and nothing else; a
   # package needing our inputs can't be shared.
   testExportedOverlay = {
     expr = let
       pkgs = inputs.nixpkgs.legacyPackages.${system}.extend flake.overlays.packages;
     in {
-      names = lib.attrNames flake.overlays;
       shared = pkgs ? hello-fixture && !(pkgs ? omninixOrder);
       inputs = (builtins.tryEval pkgs.inputs-fixture.name).success;
     };
     expected = {
-      names = ["packages"];
       shared = true;
       inputs = false;
     };

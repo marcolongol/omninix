@@ -20,6 +20,7 @@ its type and default:
 | `roles`, `profiles` | your `rolesDir`, `profilesDir` (not `internal/`) |
 | `nixosModules`, `darwinModules`, `homeModules` | your module directories (not `internal/`) |
 | `packages.<system>.<name>` | your `packagesDir`, where each builds |
+| `overlays.<name>` | your `overlaysDir` (not `internal/`) |
 | `overlays.packages` | your `packagesDir`, for other flakes |
 
 Apart from `nixosConfigurations`, outputs that would be empty aren't set. Your own `flake.nixosModules.<name>`
