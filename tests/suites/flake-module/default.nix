@@ -2,6 +2,7 @@
 # directories and gets its fleet, with the pieces exported.
 {
   lib,
+  inputs,
   evalFlake,
   ...
 }: let
@@ -124,6 +125,29 @@ in {
     expected = {
       hosts = {};
       hasHomes = false;
+    };
+  };
+
+  # A flake with no hosts and no users only shares its pieces: nothing is
+  # built, so its home pieces need no home-manager input. evalFlake always
+  # passes every input, hence the mkFlake call.
+  testNoHostsNeedsNoHomeManager = {
+    expr = let
+      f = inputs.flake-parts.lib.mkFlake {inputs = removeAttrs inputs ["home-manager"];} {
+        imports = [inputs.self.flakeModules.default];
+        systems = ["x86_64-linux"];
+        omninix = {inherit (settings) profilesDir homeModulesDir;};
+      };
+    in {
+      hosts = f.nixosConfigurations;
+      exports = lib.mapAttrs (_: lib.attrNames) {inherit (f) profiles homeModules;};
+    };
+    expected = {
+      hosts = {};
+      exports = {
+        profiles = ["git"];
+        homeModules = ["editor"];
+      };
     };
   };
 
