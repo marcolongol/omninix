@@ -1,11 +1,8 @@
-# omninix.hostUsers and activeUsers, on NixOS and nix-darwin hosts alike.
-# Each platform's module adds what it does with them.
 {
   config,
   lib,
   ...
 }: {
-  # Both platforms also get omninix.requirements.
   imports = [./requirements.nix];
 
   options.omninix = {

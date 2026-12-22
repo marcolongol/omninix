@@ -1,5 +1,3 @@
-# flakeModules.default: a consumer flake points omninix.*Dir at its
-# directories and gets its fleet, with the pieces exported.
 {
   lib,
   inputs,
@@ -17,7 +15,6 @@
     homeModulesDir = fixture + "/home-modules";
   };
 
-  # The fixture flake, plus `extra` (more modules or settings).
   fixtureFlake = extra:
     evalFlake {
       imports = [extra];
@@ -38,7 +35,6 @@ in {
     };
   };
 
-  # The pieces are exported for other flakes, as paths.
   testExports = {
     expr = lib.mapAttrs (_: lib.attrNames) {inherit (flake) roles profiles nixosModules homeModules;};
     expected = {
@@ -49,7 +45,6 @@ in {
     };
   };
 
-  # Roles and always-on NixOS modules reach the host.
   testHostGetsRolesAndModules = {
     expr = {
       docker = laptop.virtualisation.docker.enable;
@@ -61,7 +56,6 @@ in {
     };
   };
 
-  # Profiles and always-on home modules reach both kinds of home.
   testHomesGetProfilesAndModules = {
     expr =
       lib.mapAttrs (_: c: {
@@ -101,8 +95,6 @@ in {
     };
   };
 
-  # hostInputs / userInputs reach the builders: a misspelt name is caught
-  # there.
   testInputsForwarded = {
     expr = {
       host = (builtins.tryEval (fixtureFlake {omninix.hostInputs.lpatop = {};}).nixosConfigurations).success;
@@ -114,7 +106,6 @@ in {
     };
   };
 
-  # A flake that sets no directories gets no fleet, and no stray outputs.
   testNothingConfigured = {
     expr = let
       f = evalFlake {};
@@ -128,9 +119,6 @@ in {
     };
   };
 
-  # A flake with no hosts and no users only shares its pieces: nothing is
-  # built, so its home pieces need no home-manager input. evalFlake always
-  # passes every input, hence the mkFlake call.
   testNoHostsNeedsNoHomeManager = {
     expr = let
       f = inputs.flake-parts.lib.mkFlake {inputs = removeAttrs inputs ["home-manager"];} {
@@ -151,9 +139,6 @@ in {
     };
   };
 
-  # A flake's own nixosModules entry replaces the discovered one of the same
-  # name instead of merging into it. The export is checked by evaluating it
-  # against a stand-in option.
   testOwnNixosModuleWins = {
     expr =
       (lib.evalModules {

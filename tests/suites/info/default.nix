@@ -1,13 +1,9 @@
-# omninix-info: on every host unless turned off, with what OmniNix knows
-# about the host (omninix.info.data). The command's runtime half is checked
-# in the vm-host test.
 {
   lib,
   inputs,
   evalHosts,
   ...
 }: let
-  # A role or profile named `name`, off until enabled.
   toggle = kind: name: {lib, ...}: {
     options.${kind}.${name}.enable = lib.mkEnableOption name;
   };
@@ -40,7 +36,6 @@
 
   data = (host {}).omninix.info.data;
 
-  # Whether the host's omninix-info script uses gum.
   usesGum = config: let
     command = lib.findFirst (p: (p.name or "") == "omninix-info") null config.environment.systemPackages;
   in
@@ -64,7 +59,6 @@ in {
     };
   };
 
-  # Fancy (gum) unless turned off; plain has no gum.
   testFancyByDefault = {
     expr = {
       fancy = usesGum (host {});
@@ -76,7 +70,6 @@ in {
     };
   };
 
-  # Only what's on: roles and profiles that exist but are off aren't listed.
   testHostData = {
     expr = {
       inherit (data) host system roles users ports;
@@ -96,8 +89,6 @@ in {
     };
   };
 
-  # The config's revision (here, OmniNix's own checkout) is the system's
-  # configurationRevision too.
   testRevisions = {
     expr = {
       config = data.config.revision == (inputs.self.shortRev or inputs.self.dirtyShortRev or null);

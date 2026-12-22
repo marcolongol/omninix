@@ -1,6 +1,3 @@
-# The templates, as a new user gets them: the default template's own
-# flake.nix, and each component template dropped into a fleet. Everything is
-# evaluated down to its derivation (assertions included), not built.
 {
   lib,
   inputs,
@@ -8,11 +5,9 @@
 }: let
   templates = ../../../templates;
 
-  # The default template's flake, with this checkout as its `omninix` input.
   fleet = (import (templates + "/default/flake.nix")).outputs (inputs // {omninix = inputs.self;});
 
-  # Evaluating a derivation's path runs every assertion; the path itself
-  # doesn't matter.
+  # Evaluating a derivation's path runs every assertion.
   evaluates = drv: builtins.isString (builtins.unsafeDiscardStringContext drv.drvPath);
 in {
   testExported = {
@@ -31,7 +26,6 @@ in {
     };
   };
 
-  # The host builds as shipped (bootstrap on), named after its directory.
   testDefaultHost = {
     expr = let
       host = fleet.nixosConfigurations.example-host;
@@ -52,8 +46,6 @@ in {
     expected = true;
   };
 
-  # Each component template, as `nix flake new -t …#<template>` would add it,
-  # with its placeholder names (myrole, myprofile) kept.
   testComponentsFitInAFleet = {
     expr = let
       host =

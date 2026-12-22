@@ -1,14 +1,10 @@
-# mkHomeConfigurations: the same user files as on hosts, as standalone
-# homes for `home-manager switch`.
 {
   lib,
   inputs,
   ...
 }: let
-  # Build `users` as standalone homes and return each one's config.
   homes = args: lib.mapAttrs (_: home: home.config) (lib.omninix.mkHomeConfigurations ({inherit inputs;} // args));
 in {
-  # Identity comes from the user's name, defaulted so the file can change it.
   testIdentityFromName = {
     expr = let
       c = (homes {users.alice = {};}).alice;
@@ -45,7 +41,6 @@ in {
     expected = "/srv/alice";
   };
 
-  # pkgs follows the user's system: defaultSystem unless userSystems says so.
   testPkgsFollowUserSystem = {
     expr = lib.mapAttrs (_: c: c.home.file.probe.text) (homes {
       users = let

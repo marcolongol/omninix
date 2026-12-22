@@ -1,13 +1,9 @@
-# hostInputs / userInputs: one host or home built from different inputs,
-# e.g. a Pi on nixpkgs-unstable while the fleet stays on stable.
 {
   lib,
   inputs,
   evalHosts,
   ...
 }: let
-  # Stand-ins for "another nixpkgs" / "another home-manager": the real ones,
-  # marking what they build so a test can tell which was used.
   markedNixpkgs =
     inputs.nixpkgs
     // {
@@ -30,7 +26,6 @@
       };
     };
 
-  # Host modules and user files that report what they were given.
   reportInputs = {inputs, ...}: {environment.etc.has-extra.text = toString (inputs ? extra);};
 
   hosts = evalHosts {
@@ -65,7 +60,6 @@
     };
   };
 in {
-  # Only the overridden host is built from the other inputs...
   testHostBuiltFromItsInputs = {
     expr =
       lib.mapAttrs (_: c: {
@@ -85,7 +79,6 @@ in {
     };
   };
 
-  # ...and its modules see them as `inputs`.
   testHostModulesSeeItsInputs = {
     expr = lib.mapAttrs (_: c: c.environment.etc.has-extra.text) hosts;
     expected = {
@@ -94,7 +87,6 @@ in {
     };
   };
 
-  # Standalone homes: pkgs and `inputs` both follow userInputs.
   testHomeBuiltFromItsInputs = {
     expr = lib.mapAttrs (_: h: h.config.home.file.probe.text) homes;
     expected = {
@@ -103,7 +95,6 @@ in {
     };
   };
 
-  # Every per-name map is checked, and all the bad names are reported.
   testUnknownNamesIn = {
     expr = lib.omninix.unknownNamesIn {laptop = {};} {
       hostSystems = {lpatop = "aarch64-linux";};

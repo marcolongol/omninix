@@ -1,7 +1,3 @@
-# The documentation site: an mdBook made of the README (as the landing page),
-# the guides in docs/, and option reference pages generated from the modules.
-# Built in the dev partition, which has the inputs the option pages need:
-# `nix build .#docs`, then open result/index.html.
 {
   pkgs,
   lib,

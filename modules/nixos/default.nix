@@ -1,9 +1,3 @@
-# OmniNix's NixOS module: users and the password rule.
-#
-# A host enables users with omninix.hostUsers. Each active user becomes a
-# normal user with no privileged groups unless granted, and the host refuses
-# to build while an active user has no password (unless it explicitly opts
-# into an insecure bootstrap).
 {
   config,
   lib,
@@ -12,11 +6,9 @@
   cfg = config.omninix;
   inherit (cfg) activeUsers;
 
-  # Does the user have a password, by any of NixOS' five options? This reads
-  # the final option values (whatever set them), so a mkForce null still
-  # fails. An empty string doesn't count: it logs in without a password.
   hasPassword = name: let
     u = config.users.users.${name};
+    # An empty string doesn't count: it logs in without a password.
     set = v: v != null && v != "";
   in
     lib.any set [u.hashedPasswordFile u.hashedPassword u.initialHashedPassword u.initialPassword u.password];
@@ -25,14 +17,12 @@
   bootstrapping = cfg.allowInsecureBootstrap && usersWithoutPassword != [];
 in {
   imports = [
-    # hostUsers.<name>.enable and activeUsers, shared with darwin hosts.
     ../shared/host-users.nix
     ./persistence.nix
   ];
 
   options.omninix = {
-    # NixOS adds groups to each hostUsers entry. Declaring the same submodule
-    # option again merges with the shared declaration.
+    # Declared again: it merges with the shared declaration (host-users.nix).
     hostUsers = lib.mkOption {
       type = lib.types.attrsOf (lib.types.submodule {
         options.extraGroups = lib.mkOption {
@@ -56,7 +46,6 @@ in {
     };
   };
 
-  # Only hosts that use hostUsers are touched.
   config = lib.mkIf (activeUsers != []) {
     users = {
       users = lib.genAttrs activeUsers (name: {
@@ -64,12 +53,8 @@ in {
         extraGroups = cfg.defaultUserGroups ++ cfg.hostUsers.${name}.extraGroups;
       });
 
-      # Users come from the config alone, so a password change in the config
-      # reaches the machine. A host can turn this back on.
       mutableUsers = lib.mkDefault false;
 
-      # Passwordless login only while bootstrapping AND someone lacks a
-      # password.
       allowNoPasswordLogin = lib.mkDefault bootstrapping;
     };
 

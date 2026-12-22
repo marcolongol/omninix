@@ -1,9 +1,5 @@
-# OmniNix's development inputs: only what the checks need. The main flake
-# loads them through a flake-parts partition (flake.nix), so they never end
-# up in the lock file of a flake that uses OmniNix.
-#
 # A `follows` here can't reach the main flake's inputs, so these keep their
-# own nixpkgs pins. The checks themselves evaluate with the main nixpkgs.
+# own nixpkgs pins.
 {
   inputs = {
     home-manager.url = "github:nix-community/home-manager/release-26.11";

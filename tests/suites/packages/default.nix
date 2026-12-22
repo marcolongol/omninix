@@ -1,5 +1,3 @@
-# packagesDir, overlaysDir and allowUnfree: one package set for hosts, homes
-# and the flake's own packages.
 {
   lib,
   inputs,
@@ -9,7 +7,6 @@
   system = "x86_64-linux";
   fixture = ./fixture;
 
-  # The fixture flake, plus `extra` (more modules or settings).
   fixtureFlake = extra:
     evalFlake {
       imports = [extra];
@@ -23,21 +20,18 @@
 
   flake = fixtureFlake {};
 
-  # A flake whose perSystem exposes its pkgs, so tests can read it.
   withProbe = extra:
     fixtureFlake {
       imports = [extra];
       perSystem = {pkgs, ...}: {legacyPackages.pkgs = pkgs;};
     };
 
-  # The three package sets that should agree.
   pkgsOf = f: {
     host = f.nixosConfigurations.laptop.pkgs;
     home = f.homeConfigurations.alice.pkgs;
     perSystem = f.legacyPackages.${system}.pkgs;
   };
 in {
-  # Packages and overlays reach hosts, standalone homes and perSystem alike.
   testEveryPackageSetHasThem = {
     expr = lib.mapAttrs (_: pkgs: {
       hello = pkgs ? hello-fixture;
@@ -55,8 +49,6 @@ in {
     };
   };
 
-  # extraOverlays, functions or files, run before ours whatever their names,
-  # everywhere; on a name clash, ours win.
   testExtraOverlays = {
     expr = lib.mapAttrs (_: pkgs: pkgs.omninixOrder) (pkgsOf (withProbe {
       omninix.extraOverlays = {
@@ -72,27 +64,21 @@ in {
     };
   };
 
-  # Overlays come after the packages, so they can override them.
   testOverlaysOverridePackages = {
     expr = flake.nixosConfigurations.laptop.pkgs.hello-fixture.overridden or false;
     expected = true;
   };
 
-  # A package asking for `inputs` gets the flake's.
   testPackageGetsInputs = {
     expr = flake.nixosConfigurations.laptop.pkgs.inputs-fixture.text;
     expected = "1";
   };
 
-  # packages.<system>: every package that builds there, internal/ ones too
-  # (your own `nix build` and `nix run`).
   testPackagesOutput = {
     expr = lib.attrNames flake.packages.${system};
     expected = ["hello-fixture" "inputs-fixture" "private-fixture"];
   };
 
-  # packagesDir's internal/ packages are used here like the others, and
-  # never part of overlays.packages.
   testInternalPackageStaysHere = {
     expr = {
       here = flake.nixosConfigurations.laptop.pkgs.private-fixture.text;
@@ -104,8 +90,6 @@ in {
     };
   };
 
-  # overlaysDir's own overlays are exported by name, internal/ ones aren't;
-  # both apply here (testEveryPackageSetHasThem).
   testExportedOverlays = {
     expr = {
       names = lib.attrNames flake.overlays;
@@ -117,8 +101,6 @@ in {
     };
   };
 
-  # `packages` is the packages overlay's name: an overlay file with that name
-  # fails your own hosts, before any other flake uses your exports.
   testOverlayNamedPackages = {
     expr = let
       f = evalFlake {
@@ -132,9 +114,6 @@ in {
     expected = false;
   };
 
-  # overlays.packages: for other flakes. Adds packages and nothing else, and
-  # never replaces one they have (here, ours from a first application). A
-  # package asking for `inputs` gets ours: the flake it was written in.
   testExportedOverlay = {
     expr = let
       pkgs = inputs.nixpkgs.legacyPackages.${system}.extend flake.overlays.packages;
@@ -159,7 +138,6 @@ in {
     };
   };
 
-  # Off by default, without overriding a host that turns it on itself.
   testHostCanAllowUnfreeAlone = {
     expr =
       (lib.omninix.mkNixosConfigurations {
@@ -172,7 +150,6 @@ in {
     expected = true;
   };
 
-  # Nothing set: no packages and no overlays outputs.
   testNothingConfigured = {
     expr = let
       f = evalFlake {};

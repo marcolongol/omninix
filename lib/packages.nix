@@ -1,24 +1,12 @@
-# packagesDir and overlaysDir: the flake's own packages and overlays, applied
-# to every host, home and perSystem pkgs, and exported for other flakes.
 {lib}: let
-  # Call a package file, passing `inputs` only if it asks for it
-  # (callPackage rejects arguments a package doesn't take).
+  # `inputs` only when asked for: callPackage rejects arguments a package
+  # doesn't take.
   callWithInputs = pkgs: inputs: file:
     pkgs.callPackage file (builtins.intersectAttrs (lib.functionArgs (import file)) {inherit inputs;});
 
-  # The overlay of the flake's own packages: pkgs.<name> for every file in
-  # `packages` ({ name = file; }, from packagesDir).
-  #
-  # Type: AttrSet -> AttrSet -> Overlay
   packagesOverlay = inputs: packages: final: _:
     lib.mapAttrs (_: callWithInputs final inputs) packages;
 
-  # The same packages as an overlay other flakes can use: it only adds (never
-  # replaces a package they have). Checked per package, so one clash doesn't
-  # break the others. `inputs` stays ours, by closure: a package is built
-  # from the inputs of the flake it was written in, on their nixpkgs.
-  #
-  # Type: AttrSet -> AttrSet -> Overlay
   exportOverlay = inputs: packages: final: prev:
     lib.mapAttrs (name: file:
       if prev ? ${name}
@@ -26,11 +14,6 @@
       else callWithInputs final inputs file)
     packages;
 
-  # The overlays to apply everywhere: other flakes' (extras) first, then the
-  # packages, then overlaysDir's, each in name order, so ours can override
-  # what comes before.
-  #
-  # Type: { inputs, packages, overlays, extras? } -> [Overlay]
   allOverlays = {
     inputs,
     packages,
@@ -44,9 +27,6 @@
     ++ lib.optional (packages != {}) (packagesOverlay inputs packages)
     ++ map import (lib.attrValues overlays);
 
-  # The nixpkgs settings every host and standalone home gets.
-  #
-  # Type: { overlays, allowUnfree } -> Module
   nixpkgsModule = {
     overlays,
     allowUnfree,
@@ -57,10 +37,6 @@
     nixpkgs.config = lib.optionalAttrs allowUnfree {allowUnfree = true;};
   };
 
-  # packages.<system>: the flake's packages from `pkgs`, minus those whose
-  # meta.platforms rule out this system (they stay available as pkgs.<name>).
-  #
-  # Type: AttrSet -> Pkgs -> AttrSet
   packagesFor = packages: pkgs:
     lib.filterAttrs (_: lib.meta.availableOn pkgs.stdenv.hostPlatform)
     (lib.mapAttrs (name: _: pkgs.${name}) packages);

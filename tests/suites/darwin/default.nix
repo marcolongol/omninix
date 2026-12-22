@@ -1,5 +1,3 @@
-# Macs: a host whose system is darwin is built with nix-darwin, from the same
-# directories as NixOS hosts. Evaluated only, so it runs on Linux too.
 {
   lib,
   inputs,
@@ -8,7 +6,6 @@
 }: let
   fixture = ./fixture;
 
-  # The fixture flake, plus `extra` (more modules or settings).
   fixtureFlake = extra:
     evalFlake {
       imports = [extra];
@@ -29,7 +26,6 @@
 
   rolesOn = config: lib.attrNames config.roles;
 in {
-  # The darwin system decides: mac is a nix-darwin host, laptop a NixOS one.
   testHostsSplitBySystem = {
     expr = {
       nixos = lib.attrNames flake.nixosConfigurations;
@@ -41,7 +37,6 @@ in {
     };
   };
 
-  # Each host gets its platform's halves of the roles.
   testRoleHalves = {
     expr = {
       laptop = rolesOn laptop;
@@ -61,7 +56,6 @@ in {
     };
   };
 
-  # Always-on darwin modules reach Macs, and are exported.
   testDarwinModules = {
     expr = {
       applied = mac.system.defaults.dock.autohide;
@@ -73,8 +67,6 @@ in {
     };
   };
 
-  # Users on a Mac: an existing account in /Users, the primary user, and a
-  # home with the profiles.
   testMacUsers = {
     expr = {
       home = mac.users.users.alice.home;
@@ -90,7 +82,6 @@ in {
     };
   };
 
-  # macOS manages groups itself: there's no extraGroups on Macs.
   testNoExtraGroupsOnMacs = {
     expr =
       (builtins.tryEval
@@ -119,7 +110,6 @@ in {
     };
   };
 
-  # Built from the flake's nixpkgs, not nix-darwin's own pin.
   testMacUsesFlakeNixpkgs = {
     expr = "${mac.nixpkgs.source}" == "${inputs.nixpkgs}";
     expected = true;
@@ -141,7 +131,6 @@ in {
     expected = false;
   };
 
-  # A misspelt host is caught across both platforms.
   testUnknownHostAcrossPlatforms = {
     expr = (builtins.tryEval (fixtureFlake {omninix.hostSystems.mca = "aarch64-darwin";}).darwinConfigurations).success;
     expected = false;

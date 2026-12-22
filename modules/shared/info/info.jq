@@ -1,8 +1,3 @@
-# omninix-info's text, from its JSON (omninix-info --json), for either
-# renderer in command.nix. With `$part` "header": the title and subtitle
-# lines; with "rows": one `label<TAB>value` line per row ("\t" for a gap).
-# `$color` says whether to colour (output is a terminal, NO_COLOR unset).
-
 def paint(code): if $color then "\u001b[\(code)m\(.)\u001b[0m" else . end;
 def dim: paint("2");
 def ok: paint("32");
@@ -11,7 +6,6 @@ def bad: paint("31");
 
 def list: if length == 0 then ("none" | dim) else map(tostring) | join(", ") end;
 def version: if .revision == null then ("unknown" | dim) else .revision + (if .date == null then "" else "  " + (.date | dim) end) end;
-# How old an input is: yellow after a month, red after three.
 def age:
   if .date == null then ""
   else ((now - (.date + "T00:00:00Z" | fromdateiso8601)) / 86400 | floor) as $days

@@ -1,5 +1,3 @@
-# A Mac with a Home Manager user, built for real. Darwin only: Linux can
-# evaluate a nix-darwin system (the darwin suite does) but not build one.
 {
   pkgs,
   lib,

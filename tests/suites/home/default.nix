@@ -1,13 +1,9 @@
-# Home Manager users on NixOS hosts: every active user gets a home, built
-# from their file in `users` when they have one.
 {
   lib,
   inputs,
   evalHosts,
   ...
 }: let
-  # A host `test` enabling `enabled` (with passwords, so nothing else fails),
-  # given these user files, optionally without a home-manager input.
   host = {
     enabled,
     users ? {},
@@ -27,7 +23,6 @@
     })
     .test;
 
-  # The host's homes, by user.
   homes = args: (host args).home-manager.users;
 
   aliceFile = {home.file.greeting.text = "hi";};
@@ -41,7 +36,6 @@ in {
     expected = "hi";
   };
 
-  # A user file only applies where the user is enabled.
   testInactiveUserHasNoHome = {
     expr =
       homes {
@@ -51,14 +45,11 @@ in {
     expected = false;
   };
 
-  # An active user without a file still gets a home (for profiles).
   testActiveUserWithoutFileGetsHome = {
     expr = lib.attrNames (homes {enabled = ["bob"];});
     expected = ["bob"];
   };
 
-  # No default: a home without one fails, instead of silently following
-  # OmniNix's releases.
   testStateVersionRequired = {
     expr =
       (builtins.tryEval
@@ -78,7 +69,6 @@ in {
     expected = "25.11";
   };
 
-  # Homes use the host's pkgs and install into the user's profile.
   testSharedPkgs = {
     expr = {inherit ((host {enabled = ["bob"];}).home-manager) useGlobalPkgs useUserPackages;};
     expected = {
@@ -87,7 +77,6 @@ in {
     };
   };
 
-  # User files receive the flake inputs, like host files do.
   testUserFileGetsInputs = {
     expr =
       (homes {
@@ -97,7 +86,6 @@ in {
     expected = "1";
   };
 
-  # Without a home-manager input, user files can't be applied: say so.
   testUsersWithoutHomeManagerThrows = {
     expr =
       (builtins.tryEval (host {
@@ -108,7 +96,6 @@ in {
     expected = false;
   };
 
-  # ...but with no user files, a flake without home-manager is fine.
   testNoUsersNoHomeManagerIsFine = {
     expr =
       (host {

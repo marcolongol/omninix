@@ -1,5 +1,3 @@
-# roles.impermanent and omninix.persistence: what survives a reboot, on the
-# host and in homes, and the guards around wiping the root.
 {
   lib,
   inputs,
@@ -9,7 +7,6 @@
 }: let
   role = inputs.self.roles.impermanent;
 
-  # A host on btrfs with the role on and a user, alice.
   host = {
     withImpermanence ? true,
     extra ? {},
@@ -56,8 +53,6 @@ in {
     expected = ["impermanent"];
   };
 
-  # --- what persists ----------------------------------------------------------
-
   testSystemPaths = {
     expr = persisted (host {
       extra = {
@@ -73,7 +68,6 @@ in {
     };
   };
 
-  # Paths for what the host actually runs.
   testServicePaths = {
     expr =
       (persisted (host {
@@ -91,14 +85,11 @@ in {
     expected = true;
   };
 
-  # A user's omninix.persistence reaches impermanence in their home.
   testHomePaths = {
     expr = map (d: d.directory) (host {}).home-manager.users.alice.home.persistence."/persist".directories;
     expected = [".ssh"];
   };
 
-  # Standalone homes have the option too (profiles set it unconditionally),
-  # it just has nowhere to go.
   testStandaloneHomeHasOption = {
     expr =
       (lib.omninix.mkHomeConfigurations {
@@ -108,9 +99,6 @@ in {
     expected = [".ssh"];
   };
 
-  # --- ssh host keys ------------------------------------------------------------
-
-  # Keys live in /persist itself; sops-nix's default key path follows them.
   testHostKeysInPersist = {
     expr = let
       c = host {extra = {services.openssh.enable = true;};};
@@ -124,14 +112,10 @@ in {
     };
   };
 
-  # --- the requirement --------------------------------------------------------
-
   testNeedsImpermanence = {
     expr = map (lib.hasPrefix "OmniNix: roles.impermanent needs impermanence's NixOS module") (failures (host {withImpermanence = false;}));
     expected = [true];
   };
-
-  # --- wiping the root --------------------------------------------------------
 
   testWipeNeedsAcknowledgement = {
     expr = map (lib.hasInfix "acknowledgeDataLoss") (failures (wipe {boot.initrd.systemd.enable = true;}));
@@ -156,7 +140,6 @@ in {
     };
   };
 
-  # The wipe needs a btrfs root, systemd initrd, and one named subvolume.
   testWipeGuards = {
     expr = let
       ready = {

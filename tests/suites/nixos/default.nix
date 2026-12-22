@@ -1,5 +1,3 @@
-# mkNixosConfigurations: one nixosSystem per host, built with the caller's
-# nixpkgs, named and placed on the right platform.
 {
   lib,
   evalHosts,
@@ -7,7 +5,6 @@
 }: let
   inherit (lib.omninix) unknownNames;
 in {
-  # The attribute name is the hostname unless the host says otherwise.
   testHostNameDefaultsToName = {
     expr = (evalHosts {hosts.laptop = {};}).laptop.networking.hostName;
     expected = "laptop";
@@ -18,7 +15,6 @@ in {
     expected = "work-laptop";
   };
 
-  # Platform: defaultSystem, unless hostSystems names the host.
   testPlatforms = {
     expr = lib.mapAttrs (_: c: c.nixpkgs.hostPlatform.system) (evalHosts {
       hosts = {
@@ -33,8 +29,6 @@ in {
     };
   };
 
-  # A generated hardware-configuration.nix sets the platform with mkDefault;
-  # if it disagrees with OmniNix, evaluation fails instead of one winning.
   testPlatformMismatchThrows = {
     expr =
       (builtins.tryEval
@@ -42,7 +36,6 @@ in {
     expected = false;
   };
 
-  # Host modules receive their own name and the flake inputs as arguments.
   testModuleArguments = {
     expr =
       (evalHosts {
@@ -57,7 +50,6 @@ in {
     expected = "laptop 1";
   };
 
-  # Typos in per-host maps are reported, not ignored.
   testUnknownNames = {
     expr = unknownNames {laptop = {};} {
       laptop = "x86_64-linux";

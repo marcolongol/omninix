@@ -21,13 +21,8 @@
         flake-parts.flakeModules.partitions
       ];
 
-      # OmniNix on itself: the roles it ships are exported like any
-      # consumer's.
       omninix.rolesDir = ./roles;
 
-      # `checks` and `packages` (the docs) come from the dev partition: a
-      # second evaluation that also has dev/flake.nix's inputs, fetched only
-      # when those outputs are.
       partitionedAttrs = {
         checks = "dev";
         packages = "dev";

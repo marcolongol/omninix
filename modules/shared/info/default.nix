@@ -1,15 +1,3 @@
-# omninix-info on every host (opt out with omninix.info.enable = false):
-# what OmniNix built the host from, and what it's running.
-#
-# This is the host's half: omninix.info.data, worked out when the host is
-# built (its roles, users with their groups and profiles, the config's and
-# inputs' revisions, open ports, secret names), handed to the command
-# (packages/omninix-info), which adds what only the running machine knows.
-#
-# Baking in the config's revision means every commit is a new system, even
-# one that changes nothing for this host. Turning info off drops that too.
-#
-# Applied with importApply, so OmniNix's own revision arrives by closure.
 {omninixRevision}: {
   config,
   lib,
@@ -19,11 +7,8 @@
 }: let
   cfg = config.omninix.info;
 
-  # The names in a set of { enable; ... } (roles, profiles) that are on.
   enabledNames = set: lib.attrNames (lib.filterAttrs (_: v: v.enable or false) set);
 
-  # A flake input's (or the config's) revision and commit date. A dirty tree
-  # has a dirtyShortRev; a path: input has neither.
   revision = input: {
     revision = input.shortRev or input.dirtyShortRev or null;
     date = let
@@ -34,8 +19,6 @@
       else "${builtins.substring 0 4 d}-${builtins.substring 4 2 d}-${builtins.substring 6 2 d}";
   };
 
-  # Options that only exist on some hosts (NixOS-only, or from sops-nix and
-  # Home Manager) are read with `or`.
   data = {
     host = config.networking.hostName;
     inherit (pkgs.stdenv.hostPlatform) system;
@@ -84,8 +67,6 @@ in {
         info = cfg.data;
       })
     ];
-    # Also shown by nixos-version --configuration-revision (darwin-version on
-    # Macs).
     system.configurationRevision = lib.mkDefault (inputs.self.rev or inputs.self.dirtyRev or null);
   };
 }

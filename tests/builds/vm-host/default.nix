@@ -1,10 +1,3 @@
-# A host booted in a VM, built from exactly what mkNixosConfigurations would
-# build (nixosHostEvalArgs), then checked on the running system:
-#   - alice exists, with wheel (granted) and without docker (never granted)
-#   - her password came from sops: decrypted before users were created
-#   - her home was activated by Home Manager
-#   - omninix-info runs, and reads the running system
-# Linux only: it boots a QEMU guest.
 {
   pkgs,
   lib,
@@ -24,13 +17,11 @@
         enable = true;
         extraGroups = ["wheel"];
       };
-      # The throwaway key that encrypted secrets/users/alice.yaml. A real host
-      # uses its SSH host key; this one has no sshd. sops-nix refuses keys in
-      # the (world-readable) store, so it's copied out first, below.
       sops.age.keyFile = "/run/test-age-key";
     };
 
-  # Copy the key out of the store before sops decrypts the user passwords.
+  # sops-nix refuses keys in the (world-readable) store, so the key is
+  # copied out before it decrypts.
   testKey = {
     system.activationScripts.testAgeKey = {
       deps = ["specialfs"];
@@ -44,8 +35,7 @@ in
       name = "omninix-vm-host";
       node = {
         inherit (host) specialArgs;
-        # The host sets nixpkgs options (overlays, platform) like any OmniNix
-        # host, so the test can't hand it a read-only pkgs.
+        # The host sets nixpkgs options itself, so it can't take a read-only pkgs.
         pkgsReadOnly = false;
       };
       nodes.machine.imports = host.modules ++ [testKey];

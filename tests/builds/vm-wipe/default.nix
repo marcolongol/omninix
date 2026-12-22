@@ -1,13 +1,8 @@
-# roles.impermanent's root wipe, run for real: the rollback-root script the
-# role generates, against throwaway loopback btrfs images inside a VM (never
-# a real disk), once per failure mode (scenarios.sh). The unit's place in the
-# initrd is covered by the impermanence suite. Linux only.
 {
   pkgs,
   lib,
   inputs,
 }: let
-  # rollback-root's script, as the role generates it for a host on btrfs.
   scriptFor = extra:
     (lib.omninix.mkNixosConfigurations {
       inherit inputs;
@@ -37,7 +32,6 @@
     }).wipe.config.boot.initrd.systemd.services.rollback-root.script;
 
   plain = pkgs.writeText "rollback-root.sh" (scriptFor {});
-  # wipe.device pointing elsewhere than fileSystems."/".device.
   override = pkgs.writeText "rollback-root-override.sh" (scriptFor {
     roles.impermanent.wipe.device = "/dev/disk/by-label/other";
   });

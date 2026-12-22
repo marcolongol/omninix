@@ -1,12 +1,5 @@
-# roles.impermanent: an ephemeral root with a persistent /persist, and
-# optionally a btrfs root wiped on every boot.
-#
-# What survives a reboot is only what's listed: a few system paths this role
-# knows about, plus every host's and user's omninix.persistence.
-#
-# Needs impermanence's NixOS module, imported once by the flake (e.g.
-# omninix.extraNixosModules.impermanence). The role never imports it itself:
-# the module is a function, so a second import would be fatal.
+# Never imports impermanence's module itself: it is a function, so a second
+# import would be fatal.
 {
   config,
   lib,
@@ -18,17 +11,13 @@
   hasPersistence = options ? environment.persistence;
   root = config.fileSystems."/" or {};
 
-  # --- the wipe target, from fileSystems."/" only ----------------------------
-
   # nixpkgs 26.11+ dropped the scripted initrd: its enable option is then a
-  # hidden stub, and systemd initrd is the only kind left.
+  # hidden stub.
   systemdInitrd = !(options.boot.initrd.systemd.enable.visible or true) || config.boot.initrd.systemd.enable;
 
   subvolsOf = fs: map (lib.removePrefix "subvol=") (lib.filter (lib.hasPrefix "subvol=") (fs.options or []));
   trimSlashes = s: lib.removeSuffix "/" (lib.removePrefix "/" s);
 
-  # The root must mount exactly one top-level subvolume by name. That's what
-  # gets rolled back; it's never configurable, so it can't point elsewhere.
   rootSubvols = subvolsOf root;
   target = trimSlashes (lib.findFirst (_: true) "" rootSubvols);
   targetValid =
@@ -37,8 +26,6 @@
     && builtins.match "[^/]+" target != null
     && !(lib.elem target ["." ".."]);
 
-  # Other mounts of the target subvolume, or of one nested under it: wiping
-  # would destroy them.
   overlapping = lib.attrNames (lib.filterAttrs (mountPoint: fs:
     mountPoint
     != "/"
@@ -48,15 +35,12 @@
       t == target || lib.hasPrefix "${target}/" t) (subvolsOf fs))
   config.fileSystems);
 
-  # --- shell values for the wipe script ---------------------------------------
-
   sv = lib.escapeShellArg target;
   mnt = "/run/rollback-root";
   failed = "/run/rollback-root.failed";
   dev = lib.escapeShellArg cfg.wipe.device;
   deviceUnit = d: "${utils.escapeSystemdPath d}.device";
   rootDevice = root.device or null;
-  # A wipe.device override must resolve to the same block device as /.
   checkRootDevice = rootDevice != null && rootDevice != cfg.wipe.device;
   waitFor = [(deviceUnit cfg.wipe.device)] ++ lib.optional checkRootDevice (deviceUnit rootDevice);
 in {
@@ -96,9 +80,8 @@ in {
 
       fileSystems."/persist".neededForBoot = true;
 
-      # Host keys live in /persist itself rather than a bind mount over
-      # /etc/ssh: sshd reads them there, and sops-nix's default key paths
-      # follow hostKeys, so secrets decrypt before any bind mount exists.
+      # In /persist itself, not a bind mount over /etc/ssh: sops-nix's default
+      # key paths follow hostKeys, so secrets decrypt before any bind mount exists.
       services.openssh.hostKeys = lib.mkDefault [
         {
           path = "/persist/etc/ssh/ssh_host_rsa_key";
@@ -112,8 +95,8 @@ in {
       ];
     }
 
-    # Only where impermanence's module is imported: setting an undeclared
-    # option is an error, even under mkIf. The requirement above explains it.
+    # optionalAttrs, not mkIf: setting an undeclared option is an error even
+    # under mkIf.
     (lib.optionalAttrs hasPersistence {
       environment.persistence."/persist" = {
         enable = true;
@@ -158,10 +141,6 @@ in {
         }
       ];
 
-      # Invariant: a root subvolume exists whenever this unit exits. Any
-      # failure boots the previous root, and rollback-root-check reports it.
-      # The script moves the old root aside (named by its last change) and
-      # creates a fresh one, putting the old one back if that fails.
       boot.initrd.systemd.services.rollback-root = {
         description = "Rollback btrfs root subvolume";
         wantedBy = ["initrd.target"];
@@ -211,7 +190,6 @@ in {
         '';
       };
 
-      # Stage 2: surface a skipped or failed wipe in `systemctl --failed`.
       systemd.services.rollback-root-check = {
         description = "Report a failed btrfs root rollback";
         wantedBy = ["multi-user.target"];

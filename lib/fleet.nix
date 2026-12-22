@@ -1,14 +1,5 @@
-# The fleet: everything OmniNix knows about a flake, worked out once.
-#
-# mkFleet takes the settings (the flake module's options, with pieces in
-# place of directories) and returns one record. The builders and OmniNix's
-# own modules read what they need from that record; nothing else is passed
-# around.
 {lib}: let
-  # Every setting and its default. The flake module's options use these too,
-  # so each default is written once.
   defaults = {
-    # Pieces: { name = module; }, usually discovered from the *Dir options.
     hosts = {};
     users = {};
     roles = {};
@@ -19,7 +10,6 @@
     packages = {};
     overlays = {};
 
-    # Another flake's pieces, by name (sharing).
     extraRoles = {};
     extraProfiles = {};
     extraNixosModules = {};
@@ -36,22 +26,13 @@
     userInputs = {};
   };
 
-  # The top-level key names of a sops YAML file. sops encrypts the values,
-  # not the key names, so they can be read without decrypting anything.
-  # `sops` (the file's own metadata) isn't a secret; nested keys aren't
-  # listed.
-  #
-  # Type: Path -> [String]
+  # sops encrypts values, not key names: no decryption needed.
   sopsKeys = file:
     lib.filter (key: key != "sops") (lib.concatMap (line: let
       key = builtins.match "([A-Za-z0-9_.-]+):.*" line;
     in
       lib.optionals (key != null) key) (lib.splitString "\n" (builtins.readFile file)));
 
-  # The fleet record. `inputs` (the flake's) is required; every other
-  # setting has a default above.
-  #
-  # Type: { inputs, ...settings } -> Fleet
   mkFleet = settings: let
     s = defaults // settings;
     inherit (s) inputs;
@@ -61,9 +42,6 @@
     userSystemOf = name: s.userSystems.${name} or s.defaultSystem;
     isDarwin = name: lib.hasSuffix "-darwin" (systemOf name);
 
-    # Ours plus the extras, ours winning a clash. Roles merge whole, by name,
-    # and only then split into platform halves, so a host never mixes halves
-    # from two flakes. Borrowed roles and profiles can't read our `inputs`.
     borrowAll = kind: lib.mapAttrs (o.borrow kind);
     ownRoleHalves = o.splitRoles s.roles;
     extraRoleHalves = o.splitRoles (o.newExtras "roles" s.roles s.extraRoles);
@@ -71,7 +49,6 @@
     homeModules = o.withExtras "homeModules" s.homeModules s.extraHomeModules;
     sharedHomeModules = lib.attrValues profiles ++ lib.attrValues homeModules;
 
-    # `<secretsPath>/<name>.yaml`, or null when there's no such file.
     secretFile = name: let
       file = s.secretsPath + "/${name}.yaml";
     in
@@ -83,8 +60,6 @@
 
     sharedSecretsFile = secretFile "shared";
 
-    # Everything wrong with the settings, as messages. Builders check this
-    # once and throw them all together (`check`).
     errors =
       lib.optional (unknownSettings != []) "unknown settings: ${toString unknownSettings}"
       ++ lib.mapAttrsToList (option: names: "${option} names unknown host(s): ${toString names}")
@@ -93,8 +68,6 @@
       (o.unknownNamesIn s.users {inherit (s) userSystems userInputs;})
       ++ lib.optional (s.secretsPath != null && !(inputs ? sops-nix))
       "secretsPath needs a sops-nix flake input"
-      # Shared home modules only count with a host to use them: a flake with
-      # no hosts just exports them, and nothing is silently ignored.
       ++ lib.optional ((s.users != {} || (sharedHomeModules != [] && s.hosts != {})) && !(inputs ? home-manager))
       "Home Manager modules need a home-manager flake input (user files: ${toString (lib.attrNames s.users)}; shared home modules: ${toString (lib.length sharedHomeModules)})"
       ++ lib.optional (darwinHosts != {} && !(inputs ? nix-darwin)) ''
@@ -108,18 +81,14 @@
   in {
     inherit inputs errors secretFile systemOf userSystemOf darwinHosts sharedSecretsFile;
 
-    # Every secret in shared.yaml, by name.
     sharedSecrets = lib.optionals (sharedSecretsFile != null) (sopsKeys sharedSecretsFile);
     inherit (s) users packages secretsPath allowUnfree;
 
     nixosHosts = lib.filterAttrs (name: _: !(isDarwin name)) s.hosts;
 
-    # A host's or user's inputs: the flake's, with their override on top.
     inputsFor = name: inputs // (s.hostInputs.${name} or {});
     userInputsFor = name: inputs // (s.userInputs.${name} or {});
 
-    # The modules every host of a platform imports: its role halves, then
-    # the always-on modules.
     hostModules = {
       nixos =
         lib.attrValues (ownRoleHalves.nixos // borrowAll "roles" extraRoleHalves.nixos)
@@ -129,7 +98,6 @@
         ++ lib.attrValues (o.withExtras "darwinModules" s.darwinModules s.extraDarwinModules);
     };
 
-    # The modules of `name`'s home, on a host or standalone.
     homeModulesFor = name: let
       secret = secretFile "users/${name}";
     in
@@ -137,9 +105,8 @@
       ++ lib.optional (s.users ? ${name}) s.users.${name}
       ++ [
         {
-          # No default: a default would have to move with each release, and
-          # every home that relied on it would silently change stateVersion.
-          # Only read when the user's own config doesn't set one.
+          # No default: it would move with each release and silently change every
+          # home relying on it.
           home.stateVersion = lib.mkDefault (throw ''
             OmniNix: ${name}'s home has no home.stateVersion. Set it in
             ${name}'s config to the Home Manager release this home started
@@ -153,7 +120,6 @@
       ]
       ++ lib.optional (secret != null) {sops.defaultSopsFile = lib.mkDefault secret;};
 
-    # Other flakes' overlays first, then the packages, then ours, so ours win.
     overlays = o.allOverlays {
       inherit inputs;
       inherit (s) packages overlays;
@@ -161,9 +127,6 @@
     };
   };
 
-  # Return `value`, or throw every error in the fleet at once.
-  #
-  # Type: Fleet -> a -> a
   check = fleet: value:
     if fleet.errors == []
     then value

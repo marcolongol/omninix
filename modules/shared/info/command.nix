@@ -1,11 +1,3 @@
-# The omninix-info command, in callPackage form. `info` is the host's half
-# (omninix.info.data, from default.nix); what only the running machine knows
-# is read when the command runs: the generation and when it was switched to,
-# the running kernel, whether a reboot is due.
-#
-# `omninix-info` prints text: info.jq makes the rows, drawn with gum when
-# `fancy`, or by plain printf otherwise. `omninix-info --json` prints the
-# merged JSON.
 {
   lib,
   writeShellApplication,

@@ -1,6 +1,3 @@
-# omninix.persistence on hosts: paths to keep across reboots when the host
-# wipes its root. Any role or host can add to them; roles.impermanent applies
-# them. Declared on every host, so pieces can set them unconditionally.
 {lib, ...}: {
   options.omninix.persistence = {
     directories = lib.mkOption {

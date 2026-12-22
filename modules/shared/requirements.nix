@@ -1,6 +1,3 @@
-# omninix.requirements: a piece declares a module it needs, and gets one
-# readable error when that module isn't imported. Shared by NixOS, nix-darwin
-# and Home Manager, which all have `assertions`.
 {
   config,
   lib,

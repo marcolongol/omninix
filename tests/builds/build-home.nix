@@ -1,4 +1,3 @@
-# A standalone home, built for real on every system (activation package).
 {
   pkgs,
   lib,

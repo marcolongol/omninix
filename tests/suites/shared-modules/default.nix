@@ -1,13 +1,9 @@
-# Roles and profiles: modules every host / every home imports, each off
-# until a host or user enables it.
 {
   lib,
   inputs,
   evalHosts,
   ...
 }: let
-  # A role in the usual shape: its own enable switch and settings, applied
-  # only when a host turns it on. It adds every active user to docker.
   dockerRole = {
     config,
     lib,
@@ -20,7 +16,6 @@
     };
   };
 
-  # A profile: the same shape, for Home Manager.
   gitProfile = {
     config,
     lib,
@@ -48,7 +43,6 @@
     users.alice = {profiles.git.enable = true;};
   };
 in {
-  # Every host gets the role; only the one enabling it is affected.
   testRoleOnlyWhereEnabled = {
     expr = lib.mapAttrs (_: c: c.virtualisation.docker.enable) hosts;
     expected = {
@@ -57,19 +51,16 @@ in {
     };
   };
 
-  # A role can read the rest of the config, here the active users.
   testRoleReadsActiveUsers = {
     expr = lib.elem "docker" hosts.with-docker.users.users.alice.extraGroups;
     expected = true;
   };
 
-  # A profile reaches host homes...
   testProfileOnHostHome = {
     expr = hosts.without.home-manager.users.alice.programs.git.enable;
     expected = true;
   };
 
-  # ...and standalone homes.
   testProfileOnStandaloneHome = {
     expr =
       (lib.omninix.mkHomeConfigurations {
@@ -80,7 +71,6 @@ in {
     expected = true;
   };
 
-  # A user with no file still gets shared home modules (off by default).
   testProfileDeclaredForUserWithoutFile = {
     expr = let
       c = evalHosts {
@@ -95,7 +85,6 @@ in {
     expected = false;
   };
 
-  # Shared home modules alone also need Home Manager, or they'd be dropped.
   testSharedHomeModulesWithoutHomeManagerThrows = {
     expr =
       (builtins.tryEval (evalHosts {

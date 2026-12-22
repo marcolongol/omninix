@@ -1,7 +1,3 @@
-# shared.yaml on NixOS and nix-darwin hosts: secrets every host uses. Each of
-# its top-level keys becomes sops.secrets.<key> on every host, read from it
-# (root-only, as sops-nix defaults); a host adds owner, mode, etc. as usual.
-# Imported by each platform's secrets module, with the fleet.
 {fleet}: {lib, ...}: {
   options.omninix.secrets.shared = lib.mkOption {
     type = lib.types.nullOr lib.types.path;

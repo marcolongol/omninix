@@ -1,6 +1,3 @@
-# Option reference pages, generated from the modules' own descriptions with
-# nixosOptionsDoc: each page evaluates the builders on a minimal host or home
-# and renders the options it documents as CommonMark.
 {
   pkgs,
   lib,
@@ -8,7 +5,6 @@
 }: let
   repo = "https://github.com/marcolongol/omninix/blob/main";
 
-  # Declarations point at the source on GitHub instead of the Nix store.
   render = options:
     (pkgs.nixosOptionsDoc {
       inherit options;
@@ -27,7 +23,6 @@
     })
     .optionsCommonMark;
 
-  # One host or home, with a secrets directory so the secrets options exist.
   settings = extra:
     {
       inherit inputs;
