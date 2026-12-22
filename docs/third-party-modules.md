@@ -25,6 +25,24 @@ omninix = {
 Most such modules do nothing until configured, so importing them everywhere is
 harmless. Each must be imported only once: don't also import it in a host.
 
+## A module with its own package
+
+Some modules install a package nixpkgs doesn't ship, and expect it in `pkgs`
+from their flake's overlay: comin reads `pkgs.comin` from its
+`overlays.default`, and a module from an OmniNix flake reads its packages
+from that flake's `overlays.packages`. Give the overlay along with the
+module, or the build stops at a missing `pkgs.<name>`:
+
+```nix
+omninix = {
+  extraNixosModules.comin = inputs.comin.nixosModules.comin;
+  extraOverlays.comin = inputs.comin.overlays.default;
+
+  extraHomeModules = {inherit (inputs.my-editor.homeModules) my-editor;};
+  extraOverlays.my-editor = inputs.my-editor.overlays.packages;
+};
+```
+
 ## Per host
 
 Your flake's inputs are a module argument in every host, role, user and
