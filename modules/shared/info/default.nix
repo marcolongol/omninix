@@ -54,7 +54,6 @@
     };
     secrets = lib.attrNames (config.sops.secrets or {});
   };
-
 in {
   options.omninix.info = {
     enable = lib.mkOption {
@@ -79,10 +78,12 @@ in {
   };
 
   config = lib.mkIf cfg.enable {
-    environment.systemPackages = [(pkgs.callPackage ./command.nix {
+    environment.systemPackages = [
+      (pkgs.callPackage ./command.nix {
         inherit (cfg) fancy;
         info = cfg.data;
-      })];
+      })
+    ];
     # Also shown by nixos-version --configuration-revision (darwin-version on
     # Macs).
     system.configurationRevision = lib.mkDefault (inputs.self.rev or inputs.self.dirtyRev or null);
