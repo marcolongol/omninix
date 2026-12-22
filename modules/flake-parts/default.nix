@@ -22,7 +22,6 @@
   plain = lib.mapAttrs (_: omninixLib.discoverNixFiles ["default.nix"]) {
     hosts = cfg.hostsDir;
     users = cfg.usersDir;
-    packages = cfg.packagesDir;
   };
 
   # Shareable pieces, as { all; exportable; }: their internal/ subdirectory
@@ -33,6 +32,7 @@
       nixosModules = cfg.nixosModulesDir;
       darwinModules = cfg.darwinModulesDir;
       homeModules = cfg.homeModulesDir;
+      packages = cfg.packagesDir;
       overlays = cfg.overlaysDir;
     }
     # A role directory may hold only a darwin half.
@@ -114,7 +114,7 @@ in {
     nixosModulesDir = dirOption "Always-on NixOS modules every host imports. Exported as `nixosModules`.";
     darwinModulesDir = dirOption "Always-on nix-darwin modules every Mac imports. Exported as `darwinModules`.";
     homeModulesDir = dirOption "Always-on Home Manager modules every home imports. Exported as `homeModules`.";
-    packagesDir = dirOption "Packages, one `callPackage` file each (a package asking for `inputs` gets the flake's): pkgs.<name> on every host and home, packages.<system>.<name>, and the shareable overlays.packages.";
+    packagesDir = dirOption "Packages, one `callPackage` file each (a package asking for `inputs` gets the flake's): pkgs.<name> on every host and home, packages.<system>.<name>, and the shareable overlays.packages, which leaves out those under `internal/`.";
     overlaysDir = dirOption "Overlays, one per file, applied in name order after the packages (so they can override them) on every host and home and in perSystem pkgs. Exported as `overlays.<name>`; the name `packages` is taken by the packages overlay.";
     secretsPath = dirOption "sops-nix secrets: `users/<user>.yaml` (key `hashed-password`) is that user's password and their default sops file in Home Manager; `<host>.yaml` is the host's default sops file. Needs a sops-nix input.";
 
@@ -165,8 +165,10 @@ in {
     (lib.mkIf (shareable.profiles.exportable != {}) {profiles = shareable.profiles.exportable;})
     (lib.mkIf (shareable.darwinModules.exportable != {}) {darwinModules = shareable.darwinModules.exportable;})
     (lib.mkIf (shareable.homeModules.exportable != {}) {homeModules = shareable.homeModules.exportable;})
-    # mkDefault: a flake's own overlays.<name> replaces ours.
-    (lib.mkIf (fleet.packages != {}) {overlays.packages = lib.mkDefault (omninixLib.exportOverlay inputs fleet.packages);})
+    # mkDefault: a flake's own overlays.<name> replaces ours. internal/
+    # packages stay out of the overlay only: packages.<system> is this
+    # flake's own build, and keeps them.
+    (lib.mkIf (shareable.packages.exportable != {}) {overlays.packages = lib.mkDefault (omninixLib.exportOverlay inputs shareable.packages.exportable);})
     (lib.mkIf (shareable.overlays.exportable != {}) {overlays = lib.mapAttrs (_: file: lib.mkDefault (import file)) shareable.overlays.exportable;})
   ];
 
