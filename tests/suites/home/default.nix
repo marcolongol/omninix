@@ -61,10 +61,11 @@ in {
   # OmniNix's releases.
   testStateVersionRequired = {
     expr =
-      (builtins.tryEval (homes {
-        enabled = ["bob"];
-        homeStateVersion = false;
-      }).bob.home.stateVersion).success;
+      (builtins.tryEval
+        (homes {
+          enabled = ["bob"];
+          homeStateVersion = false;
+        }).bob.home.stateVersion).success;
     expected = false;
   };
 

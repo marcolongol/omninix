@@ -71,12 +71,11 @@
   mkSuite = name: tests: let
     failures = lib.runTests tests;
 
-    report =
-      lib.concatMapStringsSep "\n" (f: ''
-        ✗ ${f.name}
-            expected: ${lib.generators.toPretty {multiline = false;} f.expected}
-            got:      ${lib.generators.toPretty {multiline = false;} f.result}'')
-      failures;
+    report = lib.concatMapStringsSep "\n" (f: ''
+      ✗ ${f.name}
+          expected: ${lib.generators.toPretty {multiline = false;} f.expected}
+          got:      ${lib.generators.toPretty {multiline = false;} f.result}'')
+    failures;
   in
     pkgs.runCommand "omninix-tests-${name}" {
       inherit report;
@@ -91,20 +90,18 @@
       fi
     '';
 
-  suites =
-    lib.mapAttrs (name: suite:
-      mkSuite name (import suite {
-        lib = lib';
-        inherit inputs evalHosts evalFlake failures;
-      }))
-    (lib.omninix.discoverNixFiles ["default.nix"] ./suites);
+  suites = lib.mapAttrs (name: suite:
+    mkSuite name (import suite {
+      lib = lib';
+      inherit inputs evalHosts evalFlake failures;
+    }))
+  (lib.omninix.discoverNixFiles ["default.nix"] ./suites);
 
-  builds =
-    lib.concatMapAttrs (_: build:
-      import build {
-        lib = lib';
-        inherit pkgs inputs;
-      })
-    (lib.omninix.discoverNixFiles ["default.nix"] ./builds);
+  builds = lib.concatMapAttrs (_: build:
+    import build {
+      lib = lib';
+      inherit pkgs inputs;
+    })
+  (lib.omninix.discoverNixFiles ["default.nix"] ./builds);
 in
   suites // builds
