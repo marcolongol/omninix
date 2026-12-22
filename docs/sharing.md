@@ -48,6 +48,7 @@ omninix = {
   extraNixosModules = {inherit (inputs.their-fleet.nixosModules) surfshark;};
   extraHomeModules = {inherit (inputs.their-fleet.homeModules) tmux;};
   extraDarwinModules = {inherit (inputs.their-fleet.darwinModules) dock;};
+  extraOverlays = {inherit (inputs.their-fleet.overlays) freecad;};
 };
 ```
 

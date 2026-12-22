@@ -25,6 +25,7 @@
     extraNixosModules = {};
     extraDarwinModules = {};
     extraHomeModules = {};
+    extraOverlays = {};
 
     secretsPath = null;
     allowUnfree = false;
@@ -150,10 +151,11 @@
       ]
       ++ lib.optional (secret != null) {sops.defaultSopsFile = lib.mkDefault secret;};
 
-    # The packages first, then the overlays in name order.
+    # Other flakes' overlays first, then the packages, then ours, so ours win.
     overlays = o.allOverlays {
       inherit inputs;
       inherit (s) packages overlays;
+      extras = o.newExtras "overlays" s.overlays s.extraOverlays;
     };
   };
 

@@ -55,6 +55,23 @@ in {
     };
   };
 
+  # extraOverlays, functions or files, run before ours whatever their names,
+  # everywhere; on a name clash, ours win.
+  testExtraOverlays = {
+    expr = lib.mapAttrs (_: pkgs: pkgs.omninixOrder) (pkgsOf (withProbe {
+      omninix.extraOverlays = {
+        y-path = fixture + "/extra-overlay.nix";
+        z-extra = _: prev: {omninixOrder = (prev.omninixOrder or []) ++ ["extra"];};
+        b-second = _: prev: {omninixOrder = (prev.omninixOrder or []) ++ ["clash"];};
+      };
+    }));
+    expected = {
+      host = ["path" "extra" "a" "b"];
+      home = ["path" "extra" "a" "b"];
+      perSystem = ["path" "extra" "a" "b"];
+    };
+  };
+
   # Overlays come after the packages, so they can override them.
   testOverlaysOverridePackages = {
     expr = flake.nixosConfigurations.laptop.pkgs.hello-fixture.overridden or false;

@@ -1,1 +1,1 @@
-_final: _prev: {omninixOrder = ["a"];}
+_final: prev: {omninixOrder = (prev.omninixOrder or []) ++ ["a"];}
