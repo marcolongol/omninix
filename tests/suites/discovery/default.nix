@@ -1,6 +1,10 @@
 # Directory discovery: which entries of a scanned directory become pieces,
 # and what each one maps to.
-{lib, ...}: let
+{
+  lib,
+  inputs,
+  ...
+}: let
   inherit (lib.omninix) discoverNixFiles scanNixFiles;
   markers = ["default.nix"];
 in {
@@ -32,6 +36,13 @@ in {
   testMissingDirectoryIsEmpty = {
     expr = discoverNixFiles markers ./does-not-exist;
     expected = {};
+  };
+
+  # lib.discover, OmniNix's one public function: the same discovery, for a
+  # flake's own kinds of pieces.
+  testLibOutput = {
+    expr = inputs.self.lib.discover ./fixtures;
+    expected = discoverNixFiles markers ./fixtures;
   };
 
   # `foo.nix` and `foo/` both claim the name `foo`.
