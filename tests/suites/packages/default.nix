@@ -118,18 +118,21 @@ in {
     expected = false;
   };
 
-  # overlays.packages: for other flakes. Adds packages and nothing else; a
-  # package needing our inputs can't be shared.
+  # overlays.packages: for other flakes. Adds packages and nothing else, and
+  # never replaces one they have (here, ours from a first application). A
+  # package asking for `inputs` gets ours: the flake it was written in.
   testExportedOverlay = {
     expr = let
       pkgs = inputs.nixpkgs.legacyPackages.${system}.extend flake.overlays.packages;
     in {
       shared = pkgs ? hello-fixture && !(pkgs ? omninixOrder);
-      inputs = (builtins.tryEval pkgs.inputs-fixture.name).success;
+      replaces = (builtins.tryEval (pkgs.extend flake.overlays.packages).hello-fixture.name).success;
+      inputs = pkgs.inputs-fixture.text;
     };
     expected = {
       shared = true;
-      inputs = false;
+      replaces = false;
+      inputs = "1";
     };
   };
 
