@@ -1,7 +1,13 @@
 # Sharing between flakes
 
-Your roles, profiles, modules and overlays can be used by other OmniNix fleets, and
-theirs by yours.
+Your roles, profiles, modules, packages and overlays can be used by other
+flakes, and theirs by yours.
+
+The exports are ordinary flake outputs. An OmniNix fleet takes them through
+`extra*` ([below](#using-someone-elses-pieces)); any other flake uses
+`nixosModules`, `darwinModules`, `homeModules` and `overlays` the usual way
+(`imports`, `nixpkgs.overlays`). `roles` and `profiles` are plain modules too,
+under output names of OmniNix's own.
 
 ## What your flake exports
 
@@ -85,6 +91,10 @@ omninix = {
 
 Then enable them like your own (`roles.desktop.enable = true;`). If one of
 yours has the same name, yours wins and the build warns.
+
+A module that installs its flake's own package needs that flake's
+`overlays.packages` with it:
+[A module with its own package](third-party-modules.md#a-module-with-its-own-package).
 
 A role from another flake keeps both halves: give it as the role's directory
 (as their `roles` output does) and your Macs get its `darwin.nix`. A role given
