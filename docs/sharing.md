@@ -30,6 +30,20 @@ Two things are never exported:
 
 - **Pieces you use from others** (below): they stay theirs.
 
+## A flake that only shares
+
+Your flake needs no hosts and no users. Set only the directories of what you
+share, and it exports them and builds nothing. OmniNix's own flake does this
+for the roles it ships:
+
+```nix
+omninix.rolesDir = ./roles;
+```
+
+With nothing to build, it needs no `home-manager`, `sops-nix` or `nix-darwin`
+input, whatever it shares: the fleets using your pieces have
+[their own](reference.md#inputs-omninix-needs).
+
 ## Using someone else's pieces
 
 Pick them by name, so pieces they add later don't appear on your machines
