@@ -166,7 +166,7 @@ in {
     (lib.mkIf (shareable.darwinModules.exportable != {}) {darwinModules = shareable.darwinModules.exportable;})
     (lib.mkIf (shareable.homeModules.exportable != {}) {homeModules = shareable.homeModules.exportable;})
     # mkDefault: a flake's own overlays.<name> replaces ours.
-    (lib.mkIf (fleet.packages != {}) {overlays.packages = lib.mkDefault (omninixLib.exportOverlay fleet.packages);})
+    (lib.mkIf (fleet.packages != {}) {overlays.packages = lib.mkDefault (omninixLib.exportOverlay inputs fleet.packages);})
     (lib.mkIf (shareable.overlays.exportable != {}) {overlays = lib.mapAttrs (_: file: lib.mkDefault (import file)) shareable.overlays.exportable;})
   ];
 

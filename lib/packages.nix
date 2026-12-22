@@ -14,18 +14,16 @@
     lib.mapAttrs (_: callWithInputs final inputs) packages;
 
   # The same packages as an overlay other flakes can use: it only adds (never
-  # replaces a package they have), and refuses a package that needs our
-  # inputs. Checked per package, so one unshareable package doesn't break the
-  # others.
+  # replaces a package they have). Checked per package, so one clash doesn't
+  # break the others. `inputs` stays ours, by closure: a package is built
+  # from the inputs of the flake it was written in, on their nixpkgs.
   #
-  # Type: AttrSet -> Overlay
-  exportOverlay = packages: final: prev:
+  # Type: AttrSet -> AttrSet -> Overlay
+  exportOverlay = inputs: packages: final: prev:
     lib.mapAttrs (name: file:
       if prev ? ${name}
       then throw "OmniNix: overlays.packages: `${name}` would replace an existing package"
-      else if lib.functionArgs (import file) ? inputs
-      then throw "OmniNix: overlays.packages: `${name}` takes `inputs`, which only this flake has"
-      else final.callPackage file {})
+      else callWithInputs final inputs file)
     packages;
 
   # The overlays to apply everywhere: other flakes' (extras) first, then the
