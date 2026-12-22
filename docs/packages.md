@@ -53,6 +53,16 @@ those under `overlays/internal/`, which apply here only, like
 [packages overlay](#sharing-them), so an overlay with that name has to go in
 `internal/`.
 
+Another flake's overlays go in `extraOverlays`, by name. They're applied
+before your packages and overlays, so yours can override them. One of your
+files with the same name replaces it, with a warning:
+
+```nix
+omninix.extraOverlays = {
+  comin = inputs.comin.overlays.default;
+};
+```
+
 ## Unfree packages
 
 Off by default. For the whole fleet:

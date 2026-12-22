@@ -50,6 +50,8 @@ branch and switches to it. Hosts deploy themselves on every push:
 ```nix
 # flake.nix
 omninix.extraNixosModules.comin = inputs.comin.nixosModules.comin;
+# Its module uses pkgs.comin, which comes from its overlay.
+omninix.extraOverlays.comin = inputs.comin.overlays.default;
 ```
 
 ```nix

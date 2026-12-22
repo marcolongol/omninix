@@ -52,6 +52,7 @@
         extraNixosModules
         extraDarwinModules
         extraHomeModules
+        extraOverlays
         secretsPath
         allowUnfree
         defaultSystem
@@ -139,6 +140,7 @@ in {
     extraNixosModules = extraOption "always-on NixOS modules" "{ disko = inputs.disko.nixosModules.disko; }";
     extraDarwinModules = extraOption "always-on nix-darwin modules" "{ inherit (their-config.darwinModules) dock; }";
     extraHomeModules = extraOption "always-on Home Manager modules" "{ nixievim = inputs.nixievim.homeManagerModules.default; }";
+    extraOverlays = extraOption "overlays" "{ comin = inputs.comin.overlays.default; }";
   };
 
   # --- 3. outputs -----------------------------------------------------------------

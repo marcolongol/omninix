@@ -28,16 +28,22 @@
       else final.callPackage file {})
     packages;
 
-  # The overlays to apply everywhere: the packages first, then the overlays
-  # from overlaysDir in name order, so those can override packages.
+  # The overlays to apply everywhere: other flakes' (extras) first, then the
+  # packages, then overlaysDir's, each in name order, so ours can override
+  # what comes before.
   #
-  # Type: { inputs, packages, overlays } -> [Overlay]
+  # Type: { inputs, packages, overlays, extras? } -> [Overlay]
   allOverlays = {
     inputs,
     packages,
     overlays,
+    extras ? {},
   }:
-    lib.optional (packages != {}) (packagesOverlay inputs packages)
+    map (overlay:
+      if lib.isFunction overlay
+      then overlay
+      else import overlay) (lib.attrValues extras)
+    ++ lib.optional (packages != {}) (packagesOverlay inputs packages)
     ++ map import (lib.attrValues overlays);
 
   # The nixpkgs settings every host and standalone home gets.
