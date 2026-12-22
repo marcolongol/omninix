@@ -84,10 +84,24 @@ in {
     expected = "1";
   };
 
-  # packages.<system>: every package that builds there.
+  # packages.<system>: every package that builds there, internal/ ones too
+  # (your own `nix build` and `nix run`).
   testPackagesOutput = {
     expr = lib.attrNames flake.packages.${system};
-    expected = ["hello-fixture" "inputs-fixture"];
+    expected = ["hello-fixture" "inputs-fixture" "private-fixture"];
+  };
+
+  # packagesDir's internal/ packages are used here like the others, and
+  # never part of overlays.packages.
+  testInternalPackageStaysHere = {
+    expr = {
+      here = flake.nixosConfigurations.laptop.pkgs.private-fixture.text;
+      exported = (inputs.nixpkgs.legacyPackages.${system}.extend flake.overlays.packages) ? private-fixture;
+    };
+    expected = {
+      here = "1";
+      exported = false;
+    };
   };
 
   # overlaysDir's own overlays are exported by name, internal/ ones aren't;
