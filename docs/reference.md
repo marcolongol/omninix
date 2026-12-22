@@ -54,7 +54,7 @@ And always, with the `home-manager` input: `home-manager.useGlobalPkgs` and
 
 | Input | When |
 |---|---|
-| `home-manager` | you have users, profiles or home modules |
+| `home-manager` | you have users, or hosts with profiles or home modules |
 | `sops-nix` | you set `secretsPath` |
 | `nix-darwin` | a host's system is darwin |
 
