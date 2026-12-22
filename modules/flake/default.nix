@@ -13,6 +13,11 @@ in {
   flake = {
     flakeModules.default = flakeModule;
 
+    # The one public function: directory discovery, for a flake's own kinds
+    # of pieces (`lib.discover ./plugins` => { name = path; }). Set here and
+    # not in the flake module, so consumers' flakes don't get a `lib` output.
+    lib.discover = lib.omninix.discoverNixFiles ["default.nix"];
+
     # `nix flake init -t github:marcolongol/omninix` for a whole fleet, or
     # `nix flake new -t …#<template> <dir>` for one piece.
     templates = {
