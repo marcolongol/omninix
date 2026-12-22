@@ -207,6 +207,12 @@ Other projects may fit better:
   model to adopt.
 - **[den](https://github.com/denful/den)**: aspect-oriented. One feature
   described once across NixOS, nix-darwin and Home Manager.
+- **[nixos-unified](https://github.com/srid/nixos-unified)**: also a flake-parts
+  module. Wires hosts, homes, modules, packages and overlays from directories,
+  and leaves users, roles and secrets to you.
+- **[ez-configs](https://github.com/ehllie/ez-configs)**: also a flake-parts
+  module. Directories to NixOS, nix-darwin and Home Manager configurations and
+  modules. Smaller in scope.
 - **[Snowfall Lib](https://github.com/snowfallorg/lib)**: directory conventions
   for systems, homes, modules and packages, on its own `mkFlake`.
 
