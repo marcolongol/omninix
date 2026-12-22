@@ -117,7 +117,17 @@ A name that isn't a host or user is an error, so a typo can't be ignored.
 nixpkgs.overlays = [their-fleet.overlays.packages];
 ```
 
-It only adds packages: one that would replace a package they already have,
-or that asks for your `inputs`, fails when used instead of silently changing
-their system. Your `overlaysDir` overlays are exported separately, by name,
-and can replace anything: that's what they're for.
+It only adds packages: one that would replace a package they already have
+fails when used instead of silently changing their system. Your `overlaysDir`
+overlays are exported separately, by name, and can replace anything: that's
+what they're for.
+
+A package that asks for `inputs` gets yours there too, and is built on their
+nixpkgs. (A role or profile is different: in another flake it
+[can't read `inputs`](sharing.md#1-no-inputs).) If one of your inputs tracks
+another nixpkgs branch than theirs, the package may not evaluate. The flake
+using it fixes that by pointing your input at its own:
+
+```nix
+inputs.their-fleet.inputs.nixvim.follows = "nixvim";
+```
