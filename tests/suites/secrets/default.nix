@@ -49,14 +49,8 @@ in {
   };
 
   testUserWithoutSecret = {
-    expr = {
-      secret = desktop.sops.secrets ? user-password-bob;
-      failures = map (lib.hasInfix "bob") (failures desktop);
-    };
-    expected = {
-      secret = false;
-      failures = [true];
-    };
+    expr = desktop.sops.secrets ? user-password-bob;
+    expected = false;
   };
 
   testHostDefaultSopsFile = {

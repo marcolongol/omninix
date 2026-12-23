@@ -17,4 +17,4 @@ To give example-user a password:
 3. Hash a password and encrypt it:
    `echo "hashed-password: $(mkpasswd -m yescrypt)" > users/example-user.yaml`
    `sops encrypt -i users/example-user.yaml`
-4. Delete `omninix.allowInsecureBootstrap` from the host.
+4. Delete the `initialPassword` line from the host.

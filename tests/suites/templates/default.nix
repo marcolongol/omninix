@@ -33,11 +33,13 @@ in {
       evaluates = evaluates host.config.system.build.toplevel;
       hostName = host.config.networking.hostName;
       git = host.config.home-manager.users.example-user.programs.git.enable;
+      password = host.config.users.users.example-user.initialPassword;
     };
     expected = {
       evaluates = true;
       hostName = "example-host";
       git = true;
+      password = "omninix";
     };
   };
 
@@ -54,8 +56,11 @@ in {
           hosts.new = {
             imports = [(templates + "/host")];
             roles.myrole.enable = true;
-            omninix.hostUsers.new-user.enable = true;
-            omninix.allowInsecureBootstrap = true;
+            omninix.hostUsers.new-user = {
+              enable = true;
+              extraGroups = ["wheel"];
+            };
+            users.users.new-user.initialPassword = "omninix";
           };
           users.new-user = {
             imports = [(templates + "/user")];

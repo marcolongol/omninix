@@ -11,12 +11,16 @@
         home.stateVersion = "26.11";
         home.file.greeting.text = "hi";
       };
+      users.bob.home.stateVersion = "26.11";
     } "machine" {
       system.stateVersion = "26.11";
       omninix.hostUsers.alice = {
         enable = true;
         extraGroups = ["wheel"];
       };
+      # The template's temporary password.
+      omninix.hostUsers.bob.enable = true;
+      users.users.bob.initialPassword = "omninix";
       sops.age.keyFile = "/run/test-age-key";
     };
 
@@ -52,6 +56,13 @@ in
             expected = "${lib.trim (builtins.readFile ./expected-hash)}"
             actual = machine.succeed("getent shadow alice | cut -d: -f2").strip()
             assert actual == expected, f"shadow has {actual!r}"
+
+        with subtest("bob logs in with his initialPassword"):
+            machine.wait_until_tty_matches("1", "login: ")
+            machine.send_chars("bob\n")
+            machine.wait_until_tty_matches("1", "Password: ")
+            machine.send_chars("omninix\n")
+            machine.wait_until_tty_matches("1", "bob@machine")
 
         with subtest("Home Manager activated her home"):
             machine.wait_for_unit("home-manager-alice.service")
