@@ -15,7 +15,6 @@
         rolesDir = fixture + "/roles";
         profilesDir = fixture + "/profiles";
         darwinModulesDir = fixture + "/darwin-modules";
-        secretsPath = fixture + "/secrets";
         hostSystems.mac = "aarch64-darwin";
       };
     };
@@ -113,11 +112,6 @@ in {
   testMacUsesFlakeNixpkgs = {
     expr = "${mac.nixpkgs.source}" == "${inputs.nixpkgs}";
     expected = true;
-  };
-
-  testMacDefaultSopsFile = {
-    expr = mac.sops.defaultSopsFile;
-    expected = fixture + "/secrets/mac.yaml";
   };
 
   testNoNixDarwinThrows = {

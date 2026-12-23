@@ -101,7 +101,12 @@ in {
 
   testHostKeysInPersist = {
     expr = let
-      c = host {extra = {services.openssh.enable = true;};};
+      c = host {
+        extra = {
+          imports = [inputs.sops-nix.nixosModules.sops];
+          services.openssh.enable = true;
+        };
+      };
     in {
       keys = map (k: k.path) c.services.openssh.hostKeys;
       sops = c.sops.age.sshKeyPaths;

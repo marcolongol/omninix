@@ -5,8 +5,6 @@
       hostsOf = fleet: fleet.nixosHosts;
       build = inputs: inputs.nixpkgs.lib.nixosSystem;
       core = ../modules/nixos;
-      secrets = ../modules/nixos/secrets.nix;
-      sopsModule = inputs: inputs.sops-nix.nixosModules.sops;
       homeManagerModule = inputs: inputs.home-manager.nixosModules.home-manager;
       extraModules = _: [];
     };
@@ -16,8 +14,6 @@
       hostsOf = fleet: fleet.darwinHosts;
       build = inputs: inputs.nix-darwin.lib.darwinSystem;
       core = ../modules/darwin;
-      secrets = ../modules/darwin/secrets.nix;
-      sopsModule = inputs: inputs.sops-nix.darwinModules.sops;
       homeManagerModule = inputs: inputs.home-manager.darwinModules.home-manager;
       # nix-darwin uses its own nixpkgs input unless told otherwise.
       extraModules = inputs: [
@@ -50,10 +46,6 @@
       ]
       ++ platform.extraModules inputs
       ++ fleet.hostModules.${platform.name}
-      ++ lib.optionals (inputs ? sops-nix) [
-        (platform.sopsModule inputs)
-        (lib.modules.importApply platform.secrets {inherit fleet;})
-      ]
       ++ lib.optionals (inputs ? home-manager) [
         (platform.homeManagerModule inputs)
         (lib.modules.importApply ../modules/shared/home-manager.nix {inherit fleet;})
