@@ -10,10 +10,6 @@
       url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    sops-nix = {
-      url = "github:Mic92/sops-nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
 
     omninix = {
       url = "github:marcolongol/omninix/release-26.11";
@@ -37,7 +33,6 @@
         usersDir = ./users;
         rolesDir = ./roles;
         profilesDir = ./profiles;
-        secretsPath = ./secrets;
       };
 
       perSystem = {pkgs, ...}: {

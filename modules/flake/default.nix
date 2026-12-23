@@ -15,7 +15,7 @@ in {
     templates = {
       default = {
         path = ../../templates/default;
-        description = "A fleet: one host, one user, a role, a profile and secrets";
+        description = "A fleet: one host, one user, a role and a profile";
       };
       host = {
         path = ../../templates/host;
