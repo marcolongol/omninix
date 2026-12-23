@@ -50,7 +50,7 @@
 in {
   testShipped = {
     expr = lib.attrNames inputs.self.roles;
-    expected = ["impermanent"];
+    expected = ["impermanent" "sops"];
   };
 
   testSystemPaths = {
