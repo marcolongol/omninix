@@ -2,8 +2,9 @@
   pkgs,
   lib,
   inputs,
+  version,
 }: let
-  repo = "https://github.com/marcolongol/omninix/blob/main";
+  repo = "https://github.com/marcolongol/omninix/blob/release-${version}";
 
   render = options:
     (pkgs.nixosOptionsDoc {

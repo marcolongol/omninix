@@ -3,11 +3,22 @@
   inputs,
 }: let
   lib = import ../../../lib {inherit inputs;};
-  options = import ./options.nix {inherit pkgs lib inputs;};
+  # The NixOS release OmniNix is on, read like release-branch.yml does
+  version = lib.removePrefix "nixos-" (lib.importJSON ../../../flake.lock).nodes.nixpkgs.original.ref;
+  options = import ./options.nix {inherit pkgs lib inputs version;};
 in
   pkgs.runCommand "omninix-docs" {nativeBuildInputs = [pkgs.mdbook];} ''
+    # Every release has its own copy of the site, so a branch links to its own
+    if grep -nP 'marcolongol\.github\.io/omninix(?!/${lib.escapeRegex version}[/)\]])' \
+      ${../../../README.md} ${../../../docs}/*.md; then
+      echo "These links should go to marcolongol.github.io/omninix/${version}" >&2
+      exit 1
+    fi
+
     mkdir -p src/options
     cp ${./book.toml} book.toml
+    cp ${./version-selector.js} version-selector.js
+    cp ${./version-selector.css} version-selector.css
     cp ${./SUMMARY.md} src/SUMMARY.md
     cp ${../../../docs}/*.md src/
     cp -r ${../../../docs/assets} src/assets
