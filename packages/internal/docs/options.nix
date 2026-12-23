@@ -81,6 +81,6 @@ in {
   roles = {
     title = "Shipped roles";
     intro = "Roles that come with OmniNix. Add them by name, e.g. `extraRoles = {inherit (omninix.roles) impermanent;};`.";
-    page = render {inherit (nixos {roles.impermanent = inputs.self.roles.impermanent;}) roles;};
+    page = render {inherit (nixos {inherit (inputs.self) roles;}) roles;};
   };
 }

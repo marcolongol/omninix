@@ -1,0 +1,4 @@
+shared-secret: fake
+wifi_psk: fake
+sops:
+    version: 3.9.0
