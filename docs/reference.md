@@ -4,11 +4,11 @@ OmniNix is used through its flake module: import `omninix.flakeModules.default`
 in a flake-parts flake and configure it under `omninix`. Every option, with
 its type and default:
 
-- [Flake options](https://marcolongol.github.io/omninix/options/flake.html): the `omninix = { … }` block
-- [Host options (NixOS)](https://marcolongol.github.io/omninix/options/nixos.html)
-- [Host options (nix-darwin)](https://marcolongol.github.io/omninix/options/darwin.html)
-- [User options (Home Manager)](https://marcolongol.github.io/omninix/options/home.html)
-- [Shipped roles](https://marcolongol.github.io/omninix/options/roles.html)
+- [Flake options](https://marcolongol.github.io/omninix/26.11/options/flake.html): the `omninix = { … }` block
+- [Host options (NixOS)](https://marcolongol.github.io/omninix/26.11/options/nixos.html)
+- [Host options (nix-darwin)](https://marcolongol.github.io/omninix/26.11/options/darwin.html)
+- [User options (Home Manager)](https://marcolongol.github.io/omninix/26.11/options/home.html)
+- [Shipped roles](https://marcolongol.github.io/omninix/26.11/options/roles.html)
 
 ## What your flake gets
 

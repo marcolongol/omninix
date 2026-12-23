@@ -19,7 +19,7 @@ your own flakes or with anyone's. Secure defaults included.
 nix flake init -t github:marcolongol/omninix
 ```
 
-Documentation: **[marcolongol.github.io/omninix](https://marcolongol.github.io/omninix)**
+Documentation: **[marcolongol.github.io/omninix/26.11](https://marcolongol.github.io/omninix/26.11)**
 
 ## What it looks like
 
@@ -231,7 +231,8 @@ Changes land on `main` first. While `main` is on the current NixOS release,
 `release-26.11` moves with it; once `main` moves to the next release,
 `release-26.11` only gets fixes. Each release of the branch (26.11.0, 26.11.1
 and so on) is tagged, with its notes on
-[GitHub](https://github.com/marcolongol/omninix/releases).
+[GitHub](https://github.com/marcolongol/omninix/releases). The documentation
+has a version selector, with one version per release branch.
 
 `nixos-unstable` isn't a release OmniNix follows, but it's tested: every check
 also runs against it, with Home Manager and nix-darwin master, twice a week.

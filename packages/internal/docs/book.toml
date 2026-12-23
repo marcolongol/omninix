@@ -6,3 +6,7 @@ src = "src"
 
 [output.html]
 git-repository-url = "https://github.com/marcolongol/omninix"
+# Where GitHub Pages serves the site; the 404 page loads its files from here
+site-url = "/omninix/"
+additional-css = ["version-selector.css"]
+additional-js = ["version-selector.js"]

@@ -1,0 +1,9 @@
+.version-selector {
+    margin: 0 5px;
+    padding: 2px 4px;
+    color: var(--fg);
+    background: var(--bg);
+    border: 1px solid var(--theme-popup-border);
+    border-radius: 3px;
+    font-size: 1.4rem;
+}
