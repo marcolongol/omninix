@@ -1,0 +1,35 @@
+name: macOS
+
+# Every check on a Mac: standalone homes and a real nix-darwin build. Not on
+# pull requests, because GitHub often has no macOS runner free and drops the
+# job after 15 minutes. The Linux checks in ci.yml still run the nix-darwin
+# test suite and evaluate every macOS output.
+#
+# For a change to the Mac side, run it on the branch before merging:
+#   gh workflow run macos.yml --ref <branch>
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Checks (aarch64-darwin)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+
+      - name: Build every check
+        run: .github/build-checks.sh aarch64-darwin
