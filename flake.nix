@@ -21,7 +21,10 @@
         flake-parts.flakeModules.partitions
       ];
 
-      omninix.rolesDir = ./roles;
+      omninix = {
+        rolesDir = ./roles;
+        packagesDir = ./packages;
+      };
 
       partitionedAttrs = {
         checks = "dev";

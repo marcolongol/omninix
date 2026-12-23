@@ -26,7 +26,7 @@
   settings = extra:
     {
       inherit inputs;
-      secretsPath = ../../tests/suites/secrets/secrets;
+      secretsPath = ../../../tests/suites/secrets/secrets;
     }
     // extra;
 
