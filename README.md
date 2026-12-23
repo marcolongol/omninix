@@ -121,6 +121,10 @@ omninix = {
 };
 ```
 
+Any machine with Nix can use the packages, no OmniNix or NixOS needed:
+`nix run github:you/my-editor#my-editor` runs one, and `nix profile add`
+installs it ([more](docs/packages.md#from-any-machine-with-nix)).
+
 A fleet takes pieces by name, so nothing appears on its machines unasked:
 
 ```nix
@@ -143,7 +147,8 @@ outputs, so a flake that doesn't use OmniNix can import them too. More in
   and root wipe, and third-party modules through `extra*`.
 - **[nixievim](https://github.com/marcolongol/nixievim)**: a flake that only
   shares. A Neovim configuration with no hosts: its packages, their overlay
-  and a Home Manager module, which nix-config uses.
+  and a Home Manager module, which nix-config uses. Try it on any machine with
+  Nix: `nix run github:marcolongol/nixievim`.
 
 ## Add a piece
 

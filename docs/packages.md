@@ -26,6 +26,44 @@ A package that asks for `inputs` gets your flake's:
 {writeText, inputs}: writeText "rev" (inputs.self.rev or "dirty")
 ```
 
+### From any machine with Nix
+
+`packages.<system>` is an ordinary flake output, so any machine with Nix and
+flakes enabled can use your packages, on any distribution or a Mac, without
+OmniNix or a host in your fleet:
+
+```sh
+nix run github:you/fleet#hello-fleet         # run it once
+nix profile add github:you/fleet#hello-fleet # keep it installed
+nix profile upgrade hello-fleet              # later, get the newest version
+```
+
+(`nix profile add` is `nix profile install` on older Nix.)
+
+- The machine's system has to be in your flake's `systems`, and allowed by the
+  package's `meta.platforms`.
+- `nix run` starts `meta.mainProgram`, or else the program named like the
+  package. Set `meta.mainProgram` when they differ.
+- They're built with your nixpkgs and overlays, exactly as on your hosts.
+- Packages under `packages/internal/` can be reached this way too: `internal/`
+  only keeps them out of [`overlays.packages`](#sharing-them).
+
+[nixievim](https://github.com/marcolongol/nixievim) is a real example, a Neovim
+configuration you can try with one command:
+
+```sh
+nix run github:marcolongol/nixievim
+```
+
+There's no `#name` because it also sets `packages.default` in `perSystem`,
+which is what `nix run` uses when you don't name a package:
+
+```nix
+perSystem = {self', ...}: {
+  packages.default = self'.packages.nixievim;
+};
+```
+
 ## Overlays
 
 ```nix
