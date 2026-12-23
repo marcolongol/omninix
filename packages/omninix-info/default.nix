@@ -1,17 +1,22 @@
 {
   lib,
   writeShellApplication,
-  writeText,
   coreutils,
   jq,
   gum,
-  info,
   fancy ? true,
 }:
 writeShellApplication {
   name = "omninix-info";
   runtimeInputs = [coreutils jq] ++ lib.optional fancy gum;
   text = ''
+    # Written by the host's omninix.info module.
+    info=/etc/omninix/info.json
+    if [ ! -r "$info" ]; then
+      echo "omninix-info: no $info: this isn't an OmniNix host, or it sets omninix.info.enable = false" >&2
+      exit 1
+    fi
+
     # The system profile's current link, e.g. system-142-link. Its own
     # mtime (not its target's, which is 1970) is when it was made.
     profiles=/nix/var/nix/profiles
@@ -42,7 +47,7 @@ writeShellApplication {
       --argjson reboot "$reboot" \
       --arg kernel "$(uname -r)" \
       '. + {generation: $generation, switched: $switched, rebootNeeded: $reboot, kernel: $kernel}' \
-      ${writeText "omninix-info.json" (builtins.toJSON info)})
+      "$info")
 
     if [ "''${1:-}" = --json ]; then
       printf '%s\n' "$data"
