@@ -80,8 +80,8 @@ in {
 
       fileSystems."/persist".neededForBoot = true;
 
-      # In /persist itself, not a bind mount over /etc/ssh: sops-nix's default
-      # key paths follow hostKeys, so secrets decrypt before any bind mount exists.
+      # In /persist itself, not a bind mount over /etc/ssh: secrets tools can
+      # then decrypt with these keys before any bind mount exists.
       services.openssh.hostKeys = lib.mkDefault [
         {
           path = "/persist/etc/ssh/ssh_host_rsa_key";
