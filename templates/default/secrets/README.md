@@ -1,6 +1,6 @@
 # Secrets
 
-OmniNix reads two kinds of file here, both encrypted with sops:
+OmniNix reads three kinds of file in this directory, all encrypted with sops:
 
 - `users/<user>.yaml`, key `hashed-password`: that user's login password.
 - `<host>.yaml`: the host's default sops file, for `sops.secrets.<name> = {};`.

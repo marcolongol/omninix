@@ -29,7 +29,7 @@ Build locally, switch a remote machine:
 nixos-rebuild switch --flake .#web --target-host admin@web.lan --sudo --ask-sudo-password
 ```
 
-`admin` needs `sudo` there:
+`admin` needs `sudo` on the remote machine:
 
 ```nix
 # hosts/web/default.nix
@@ -69,8 +69,8 @@ services.comin = {
 ```
 
 comin switches live, so a change best applied with `boot` and a reboot (like
-the one above) is best done by hand on each host **before** pushing it: comin
-then finds the host already up to date.
+moving the SSH host keys) is best done by hand on each host **before** pushing
+it: comin then finds the host already up to date.
 
 ## deploy-rs
 

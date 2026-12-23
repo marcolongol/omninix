@@ -72,7 +72,7 @@
       type = lib.types.attrsOf (lib.types.lazyAttrsOf lib.types.raw);
       default = {};
       example = lib.literalExpression "{ pi.nixpkgs = inputs.nixpkgs-unstable; }";
-      description = "Per-${what} flake inputs, merged over the flake's own for that ${what} only (its nixpkgs, Home Manager and `inputs` argument). Unknown names are an error.";
+      description = "Per-${what} flake inputs, merged over your flake's own for that ${what} only (its nixpkgs, Home Manager and `inputs` argument). Unknown names are an error.";
     };
 
   extraOption = what: example:
@@ -80,7 +80,7 @@
       type = lib.types.attrsOf (lib.types.addCheck lib.types.raw (v: builtins.isPath v || builtins.isString v || builtins.isFunction v || builtins.isAttrs v));
       default = {};
       example = lib.literalExpression example;
-      description = "More ${what} by name, e.g. from another flake. Yours win a name clash. Used here, never exported.";
+      description = "More ${what} by name, e.g. from another flake. Yours win a name clash. Your flake uses them but never exports them.";
     };
 in {
   options.omninix = {
@@ -91,7 +91,7 @@ in {
     nixosModulesDir = dirOption "Always-on NixOS modules every host imports. Exported as `nixosModules`.";
     darwinModulesDir = dirOption "Always-on nix-darwin modules every Mac imports. Exported as `darwinModules`.";
     homeModulesDir = dirOption "Always-on Home Manager modules every home imports. Exported as `homeModules`.";
-    packagesDir = dirOption "Packages, one `callPackage` file each (a package asking for `inputs` gets the flake's): pkgs.<name> on every host and home, packages.<system>.<name>, and the shareable overlays.packages, which leaves out those under `internal/`.";
+    packagesDir = dirOption "Packages, one `callPackage` file each (a package asking for `inputs` gets your flake's): pkgs.<name> on every host and home, packages.<system>.<name>, and the shareable overlays.packages, which leaves out those under `internal/`.";
     overlaysDir = dirOption "Overlays, one per file, applied in name order after the packages (so they can override them) on every host and home and in perSystem pkgs. Exported as `overlays.<name>`; the name `packages` is taken by the packages overlay.";
     secretsPath = dirOption "sops-nix secrets: `users/<user>.yaml` (key `hashed-password`) is that user's password and their default sops file in Home Manager; `<host>.yaml` is the host's default sops file. Needs a sops-nix input.";
 

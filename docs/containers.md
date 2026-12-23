@@ -33,7 +33,7 @@ podman run --rm hello:latest
 
 The image holds the entrypoint's closure and nothing else: no shell, no
 package manager, no init. Like any package in `packagesDir`, it gets your
-other packages and the fleet's overlays, so it can ship one of your own
+other packages and your overlays, so it can ship one of your own
 packages, and it is also `pkgs.hello-image` on your hosts (nothing is built
 unless something uses it).
 

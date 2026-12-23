@@ -65,7 +65,7 @@ Users and profiles work unchanged.
 
 ## Packages
 
-Macs are built from the flake's `nixpkgs`, with your packages and overlays,
+Macs are built from your flake's `nixpkgs`, with your packages and overlays,
 like NixOS hosts. nix-darwin recommends the `nixpkgs-26.11` branch for
 Macs; to use it without moving your NixOS hosts, give the Macs their own
 input:

@@ -86,7 +86,7 @@ To keep several overlays in one file, combine them with
 `lib.composeManyExtensions`.
 
 Each overlay is also exported as `overlays.<name>`, for other flakes, except
-those under `overlays/internal/`, which apply here only, like
+those under `overlays/internal/`, which your flake uses but doesn't export, like
 [other pieces](sharing.md#what-your-flake-exports). `packages` is taken by the
 [packages overlay](#sharing-them), so an overlay with that name has to go in
 `internal/`.
@@ -155,20 +155,19 @@ A name that isn't a host or user is an error, so a typo can't be ignored.
 nixpkgs.overlays = [their-fleet.overlays.packages];
 ```
 
-It only adds packages: one that would replace a package they already have
-fails when used instead of silently changing their system. Your `overlaysDir`
-overlays are exported separately, by name, and can replace anything: that's
-what they're for.
+It only adds packages: one that would replace a package the other flake
+already has fails when used instead of silently changing its systems. Your
+`overlaysDir` overlays are exported separately, by name, and can replace
+anything: that's what they're for.
 
-A package under `packages/internal/` is yours only. It is `pkgs.<name>` on
-your hosts and in `packages.<system>` like the others, and never in
-`overlays.packages`.
+A package under `packages/internal/` is `pkgs.<name>` on your hosts and in
+`packages.<system>` like the others, but never in `overlays.packages`.
 
-A package that asks for `inputs` gets yours there too, and is built on their
-nixpkgs. (A role or profile is different: in another flake it
-[can't read `inputs`](sharing.md#1-no-inputs).) If one of your inputs tracks
-another nixpkgs branch than theirs, the package may not evaluate. The flake
-using it fixes that by pointing your input at its own:
+In another flake, a package that asks for `inputs` still gets your flake's, but
+is built on the other flake's nixpkgs. (A role or profile is different: in
+another flake it [can't read `inputs`](sharing.md#1-no-inputs).) If one of your
+inputs tracks a different nixpkgs branch than the other flake, the package may
+not evaluate. The other flake fixes that by pointing your input at its own:
 
 ```nix
 inputs.their-fleet.inputs.nixvim.follows = "nixvim";

@@ -235,7 +235,8 @@ and so on) is tagged, with its notes on
 
 `nixos-unstable` isn't a release OmniNix follows, but it's tested: every check
 also runs against it, with Home Manager and nix-darwin master, twice a week.
-Pin the latest release branch there too; what breaks is fixed on `main`.
+On unstable, pin the latest OmniNix release branch too; what breaks is fixed on
+`main`.
 
 Everything is tested against nix-darwin hosts and standalone Home Manager too.
 Feedback and ideas are welcome in the issues.

@@ -32,10 +32,11 @@ Two things are never exported:
   modules/nixos/
   ├── amd/              exported
   └── internal/
-      └── site.nix      used here only
+      └── site.nix      used by your flake, not exported
   ```
 
-- **Pieces you use from others** (below): they stay theirs.
+- **Pieces you use from other flakes** ([below](#using-someone-elses-pieces)):
+  only the flake a piece comes from exports it.
 
 ## A flake that only shares
 
@@ -64,8 +65,8 @@ flake.nixvimModules = inputs.omninix.lib.discover ./plugins;
 
 Each `<name>.nix` file, and each `<name>/` directory holding a `default.nix`,
 is a piece. A name claimed by both is an error. A `default.nix` directly in
-the directory is a piece too, named `default`, and `internal/` isn't special
-here: what you export is up to you.
+the directory is a piece too, named `default`, and `discover` doesn't
+treat `internal/` specially: what you export is up to you.
 
 ## Using someone else's pieces
 
@@ -108,9 +109,9 @@ as a module instead of a path reaches NixOS hosts only.
 ### 1. No inputs
 
 Don't take `inputs` or `hostName` (or `osConfig` in a Home Manager piece): in
-someone else's flake those are *their* values. Make them options, and let the
-flake using the piece set them. If a role or profile from another flake does
-read `inputs`, OmniNix stops it with:
+someone else's flake those are that flake's values, not yours. Make them
+options, and let the flake using the piece set them. If a role or profile from
+another flake does read `inputs`, OmniNix stops it with:
 
 ```
 OmniNix: roles.foo comes from another flake and reads `inputs`, which only

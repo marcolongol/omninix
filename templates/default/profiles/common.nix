@@ -5,7 +5,7 @@
   lib,
   ...
 }: {
-  options.profiles.common.enable = lib.mkEnableOption "what every user here wants";
+  options.profiles.common.enable = lib.mkEnableOption "what every user wants";
 
   config = lib.mkIf config.profiles.common.enable {
     programs.bash.enable = true;

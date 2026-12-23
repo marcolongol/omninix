@@ -5,7 +5,7 @@
   pkgs,
   ...
 }: {
-  options.roles.common.enable = lib.mkEnableOption "what every host here needs";
+  options.roles.common.enable = lib.mkEnableOption "what every host needs";
 
   config = lib.mkIf config.roles.common.enable {
     nix.settings.experimental-features = ["nix-command" "flakes"];
