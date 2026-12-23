@@ -14,8 +14,7 @@
     extraGroups = ["wheel"];
   };
 
-  # FIRST INSTALL ONLY: builds without a password for example-user, so
-  # passwordless login works. Give them a password (secrets/README.md), then
-  # delete this line; the build refuses passwordless users without it.
-  omninix.allowInsecureBootstrap = true;
+  # Only used when the account is first created. Everyone knows it: change it
+  # with `passwd` after the first login.
+  users.users.example-user.initialPassword = "omninix";
 }
