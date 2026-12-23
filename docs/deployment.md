@@ -5,10 +5,10 @@ anything that deploys those works unchanged.
 
 ## Before the first deploy
 
-- **Passwords.** Don't deploy with `omninix.allowInsecureBootstrap` still on.
-- **sops keys.** A host decrypts with its SSH host key, so its age recipient
-  must be in `.sops.yaml`, and the secrets re-encrypted, before it can read
-  them ([Passwords and secrets](secrets.md#keys)).
+- **Passwords.** Don't leave the template's `omninix` password on a machine
+  others can reach.
+- **Secrets.** If you use sops-nix or agenix, a host decrypts with its SSH host
+  key by default, so encrypt the secrets for that key first.
 - **Impermanence.** Seed `/persist` (at least `/persist/etc/ssh`) before
   turning on `roles.impermanent` ([the rollout](impermanence.md#rolling-it-out-on-a-running-machine)).
 

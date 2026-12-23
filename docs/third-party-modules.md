@@ -1,10 +1,10 @@
 # Third-party modules
 
-disko, stylix, nixos-hardware, agenix, a private flake: they're all plain
+disko, stylix, nixos-hardware, sops-nix, agenix, a private flake: they're all plain
 modules, and OmniNix has no list of supported ones. You import them.
 
 OmniNix imports only the modules of inputs it builds on, when your flake has
-them: **home-manager**, **sops-nix**, and **nix-darwin** for Macs.
+them: **home-manager**, and **nix-darwin** for Macs.
 
 ## Fleet-wide
 

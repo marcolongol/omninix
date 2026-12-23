@@ -41,11 +41,8 @@ All of these are defaults: set the option yourself to change it.
 |---|---|---|
 | every host | `networking.hostName` | the host's name |
 | every host | `nixpkgs.hostPlatform` | `hostSystems.<host>` or `defaultSystem` |
-| NixOS hosts with active users | `users.mutableUsers` | `false` |
 | Macs with one active user | `system.primaryUser` | that user |
 | standalone homes | `home.username`, `home.homeDirectory` | the user's name; `/home/<name>`, `/Users/<name>` on darwin, `/root` |
-| hosts with secrets | `sops.defaultSopsFile` | `secrets/<host>.yaml` |
-| homes with secrets | `sops.defaultSopsFile` | `secrets/users/<user>.yaml` |
 
 And always, with the `home-manager` input: `home-manager.useGlobalPkgs` and
 `useUserPackages` are `true`.
@@ -55,7 +52,6 @@ And always, with the `home-manager` input: `home-manager.useGlobalPkgs` and
 | Input | When |
 |---|---|
 | `home-manager` | you have users, or hosts with profiles or home modules |
-| `sops-nix` | you set `secretsPath` |
 | `nix-darwin` | a host's system is darwin |
 
 A missing one is reported with what to add.

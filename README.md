@@ -100,10 +100,9 @@ it belongs:
 | `modules/nixos/`, `modules/darwin/`, `modules/home/` | an always-on module in every host, Mac or home |
 | `packages/` | `pkgs.<name>` on every host and in every home, and `packages.<system>.<name>` |
 | `overlays/` | an overlay applied to all of those package sets |
-| `secrets/` | with sops-nix: each user's password, and a default secrets file per host and per user |
 
 Nothing is wired by hand: no entry per host in `flake.nix`, no `specialArgs`,
-no Home Manager or sops-nix module to import, no overlay list repeated for
+no Home Manager module to import, no overlay list repeated for
 hosts, homes and `perSystem`. Your flake's `inputs` arrive as an argument in
 every piece.
 
@@ -168,12 +167,8 @@ exists.
 
 ## Secure by default
 
-- **No password, no build.** A host where an active user has no password
-  doesn't evaluate, and the error says how to fix it.
 - **No privileged groups by default.** `wheel`, `docker` and friends are
   granted per user, never implicitly.
-- **Accounts come from the config.** A password changed in your secrets
-  reaches the machine on the next switch.
 - **Unfree software is off** until you turn it on.
 
 ## Guides
@@ -181,7 +176,7 @@ exists.
 1. [Getting started](docs/getting-started.md): from the template to a first switch.
 2. [Hosts, users, roles and profiles](docs/pieces.md): how a fleet is put together.
 3. [Macs](docs/macs.md): nix-darwin hosts from the same directories.
-4. [Passwords and secrets](docs/secrets.md): sops-nix by convention, or your own.
+4. [Passwords and secrets](docs/secrets.md): bring your own, with sops-nix, agenix or another tool.
 5. [Impermanence and root wipe](docs/impermanence.md): keep `/persist`, wipe the rest.
 6. [Packages, overlays and inputs](docs/packages.md): your packages everywhere, a different nixpkgs per host.
 7. [Containers and images](docs/containers.md): distroless images from your packages, hosts as Proxmox LXC containers.

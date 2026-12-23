@@ -101,9 +101,7 @@ home-manager switch --flake .#alice
 `omninix.userSystems.alice = "aarch64-darwin";` builds that one for a Mac
 (home in `/Users/alice`).
 
-Accounts and passwords come from the config alone: `users.mutableUsers`
-defaults to `false` on hosts with active users, and every active user needs a
-password ([Passwords and secrets](secrets.md)).
+Passwords are up to you ([Passwords and secrets](secrets.md)).
 
 ## Roles
 
@@ -205,8 +203,8 @@ Setting mistakes are reported together, before anything is built:
 
 ```
 error: OmniNix: hostSystems names unknown host(s): lpatop
-OmniNix: secretsPath needs a sops-nix flake input
+OmniNix: userSystems names unknown user(s): alcie
 ```
 
-A host that's wrong in itself, like an active user without a password, fails
+A host that's wrong in itself, like `roles.impermanent` without its module, fails
 with NixOS's usual assertion message, starting with `OmniNix:`.

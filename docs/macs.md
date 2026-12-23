@@ -42,7 +42,7 @@ Afterwards, `sudo darwin-rebuild switch --flake .#macbook`.
   `hostUsers` says which existing ones get a Home Manager home, in
   `/Users/<name>`. With exactly one active user, `system.primaryUser` defaults
   to them.
-- **No password rule, no groups.** macOS manages both. Setting `extraGroups`
+- **No passwords, no groups.** macOS manages both. Setting `extraGroups`
   on a Mac is an error.
 - **Roles have a Mac half.** A role directory may hold a `darwin.nix` next to
   its `default.nix`; Macs get `darwin.nix`, NixOS hosts `default.nix`. Both
@@ -58,8 +58,6 @@ Afterwards, `sudo darwin-rebuild switch --flake .#macbook`.
   A role file (`roles/docker.nix`), or a role with only `default.nix`,
   doesn't exist on Macs. One with only `darwin.nix` is macOS only.
 - **Always-on modules** come from `omninix.darwinModulesDir`.
-- **Secrets:** `secrets/<host>.yaml` and `secrets/shared.yaml` work as on
-  NixOS; there are no password secrets.
 
 Users and profiles work unchanged.
 

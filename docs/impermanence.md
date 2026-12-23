@@ -93,9 +93,14 @@ On the machine:
 
 ## Rolling it out on a running machine ⚠️
 
-The role moves the SSH host keys to `/persist/etc/ssh`, and sops decrypts your
-password with them: if they aren't there, you can't log in with a password.
-The wipe then deletes everything not in `/persist` on the next boot.
+The role moves the SSH host keys to `/persist/etc/ssh`. If your password comes
+from sops, it's decrypted with them: if they aren't there, you can't log in with
+a password. The wipe then deletes everything not in `/persist` on the next boot.
+
+That includes passwords set with `passwd`, which are in `/etc/shadow`. **Before
+turning on `wipe`, set your password in the config**
+([Passwords and secrets](secrets.md#passwords)), or you can't log in with it
+after the next boot.
 
 1. Copy the live state into `/persist` **before** enabling the role:
 
@@ -107,7 +112,7 @@ The wipe then deletes everything not in `/persist` on the next boot.
 
    Plus anything else you want to keep.
 2. Enable the role **without** `wipe`, then `nixos-rebuild boot` and reboot.
-3. Check that you can log in, and that secrets decrypted:
+3. Check that you can log in, and, with sops, that secrets decrypted:
    `sudo ls /run/secrets-for-users`.
 4. Only now enable `wipe`, and reboot with a live USB stick at hand.
 
