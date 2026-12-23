@@ -23,6 +23,7 @@
 
       omninix = {
         rolesDir = ./roles;
+        profilesDir = ./profiles;
         packagesDir = ./packages;
       };
 

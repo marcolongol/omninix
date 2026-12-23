@@ -9,10 +9,17 @@
   inherit (inputs) self sops-nix;
 
   roles = {inherit (self.roles) sops;};
+  profiles = {inherit (self.profiles) sops;};
 
   settings = {
     extraRoles = roles;
+    extraProfiles = profiles;
     extraNixosModules.sops = sops-nix.nixosModules.sops;
+    extraHomeModules.sops = sops-nix.homeManagerModules.sops;
+    users.alice.profiles.sops = {
+      enable = true;
+      inherit dir;
+    };
   };
 
   on = {
@@ -20,6 +27,7 @@
       enable = true;
       inherit dir;
     };
+    omninix.hostUsers.alice.enable = true;
   };
 
   hosts = evalHosts (settings
@@ -70,6 +78,21 @@ in {
     expected = {};
   };
 
+  testUserFile = {
+    expr = {
+      host = hosts.laptop.home-manager.users.alice.sops.defaultSopsFile;
+      standalone =
+        (lib.omninix.mkHomeConfigurations {
+          inherit inputs;
+          inherit (settings) extraProfiles extraHomeModules users;
+        }).alice.config.sops.defaultSopsFile;
+    };
+    expected = {
+      host = dir + "/users/alice.yaml";
+      standalone = dir + "/users/alice.yaml";
+    };
+  };
+
   testMac = {
     expr =
       (lib.omninix.mkDarwinConfigurations {
@@ -88,9 +111,14 @@ in {
   testNeedsSopsNix = {
     expr = let
       h =
-        (evalHosts (removeAttrs settings ["extraNixosModules"] // {hosts.h = on;})).h;
-    in
-      map (lib.hasPrefix "OmniNix: roles.sops needs sops-nix's module") (failures h);
-    expected = [true];
+        (evalHosts (removeAttrs settings ["extraNixosModules" "extraHomeModules"] // {hosts.h = on;})).h;
+    in {
+      host = map (lib.hasPrefix "OmniNix: roles.sops needs sops-nix's module") (failures h);
+      home = map (lib.hasPrefix "OmniNix: profiles.sops needs sops-nix's Home Manager module") (failures h.home-manager.users.alice);
+    };
+    expected = {
+      host = [true];
+      home = [true];
+    };
   };
 }
