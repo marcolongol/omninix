@@ -128,7 +128,7 @@ It's a default: set `_module.args.pkgs` in `perSystem` to use your own.
 ## A different nixpkgs for one host or user
 
 `hostInputs` and `userInputs` override flake inputs for one host or user.
-Everything about it follows: the system (or home), Home Manager, sops-nix, and
+Everything about it follows: the system (or home), Home Manager, and
 the `inputs` its modules receive.
 
 ```nix

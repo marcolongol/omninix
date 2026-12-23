@@ -19,7 +19,6 @@ hosts/example-host/hardware-configuration.nix
 users/example-user.nix                     a person's Home Manager config
 roles/common.nix                           a role every host turns on
 profiles/common.nix                        a profile every user turns on
-secrets/                                   sops setup, with a README
 ```
 
 ## 2. Make it your machine
@@ -49,7 +48,11 @@ omninix.hostUsers.alice = {
   enable = true;
   extraGroups = ["wheel"]; # sudo
 };
+users.users.alice.initialPassword = "omninix";
 ```
+
+The password is only used if the account doesn't exist yet. An existing one
+keeps its own.
 
 ## 4. Build and switch
 
@@ -57,15 +60,9 @@ omninix.hostUsers.alice = {
 sudo nixos-rebuild switch --flake .#laptop
 ```
 
-The template builds with `omninix.allowInsecureBootstrap = true;`, which lets a
-user without a password log in **without one**. Every build warns about it.
-
-## 5. Set a password
-
-Follow `secrets/README.md` (or [Passwords and secrets](secrets.md)): make an
-age key, encrypt a password hash into `secrets/users/alice.yaml`, then delete
-`allowInsecureBootstrap` from the host and switch again. From now on, a host
-where an active user has no password doesn't build.
+If the switch created your account, log in with `omninix` and run `passwd` to
+change it. To keep passwords in your config instead, see
+[Passwords and secrets](secrets.md).
 
 ## Next
 

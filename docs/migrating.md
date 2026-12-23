@@ -42,7 +42,7 @@ outputs = {flake-parts, omninix, nixpkgs, ...} @ inputs:
   };
 ```
 
-Hosts are built with *your* `nixpkgs`, `home-manager` and `sops-nix`, so no
+Hosts are built with *your* `nixpkgs` and `home-manager`, so no
 versions change.
 
 ## 3. Move one host
@@ -57,8 +57,8 @@ In `default.nix`:
 
 - **Drop `networking.hostName`** if it matches the directory name: OmniNix
   sets it from the name (yours wins if it differs).
-- **Drop the Home Manager and sops-nix module imports.** OmniNix imports them
-  when the inputs exist.
+- **Drop the Home Manager module import.** OmniNix imports it when the input
+  exists. Keep the others, such as sops-nix.
 - **Replace your user declaration** with `omninix.hostUsers`, keeping the
   password:
 
@@ -78,9 +78,7 @@ In `default.nix`:
   users.users.alice.hashedPasswordFile = config.sops.secrets.alice-password.path;
   ```
 
-  The last line keeps your existing secret. Move the hash to
-  `secrets/users/alice.yaml` (key `hashed-password`) and OmniNix wires it
-  itself ([Passwords and secrets](secrets.md)).
+  OmniNix doesn't touch passwords, so the last line stays as it was.
 
 Remove the host from your own `flake.nixosConfigurations`.
 
@@ -113,8 +111,6 @@ nix run nixpkgs#nix-diff -- "$(cat before-laptop)" "$(cat after-laptop)"
 
 Expected differences:
 
-- `users.mutableUsers` becomes `false`: accounts and passwords come from the
-  config alone. Set it to `true` on the host to keep managing them by hand.
 - Users get only the groups you list in `extraGroups`.
 - Unfree packages need `omninix.allowUnfree = true;`, or
   `nixpkgs.config.allowUnfree = true;` on the host.

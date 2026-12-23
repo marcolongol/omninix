@@ -48,8 +48,8 @@ for the roles it ships:
 omninix.rolesDir = ./roles;
 ```
 
-With nothing to build, it needs no `home-manager`, `sops-nix` or `nix-darwin`
-input, whatever it shares: the fleets using your pieces have
+With nothing to build, it needs no `home-manager` or `nix-darwin` input,
+whatever it shares: the fleets using your pieces have
 [their own](reference.md#inputs-omninix-needs).
 
 ## Your own kinds of pieces
