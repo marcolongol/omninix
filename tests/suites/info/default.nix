@@ -27,7 +27,6 @@
           extraGroups = ["wheel"];
         };
         users.users.alice.hashedPassword = "$y$fake";
-        networking.firewall.allowedTCPPorts = [80];
       };
     })
     .test;
@@ -51,12 +50,24 @@ in {
       config = host {omninix.info.enable = false;};
     in {
       installed = hasInfo config;
+      file = config.environment.etc ? "omninix/info.json";
       revision = config.system.configurationRevision;
     };
     expected = {
       installed = false;
+      file = false;
       revision = null;
     };
+  };
+
+  testOverlaysOverrideIt = {
+    expr = let
+      config = host {
+        nixpkgs.overlays = [(_: prev: {omninix-info = prev.omninix-info.overrideAttrs {name = "my-info";};})];
+      };
+    in
+      lib.any (p: (p.name or "") == "my-info") config.environment.systemPackages;
+    expected = true;
   };
 
   testFancyByDefault = {
@@ -72,7 +83,7 @@ in {
 
   testHostData = {
     expr = {
-      inherit (data) host system roles users ports;
+      inherit (data) host system roles users;
     };
     expected = {
       host = "test";
@@ -82,11 +93,12 @@ in {
         groups = ["wheel"];
         profiles = ["git"];
       };
-      ports = {
-        tcp = [80];
-        udp = [];
-      };
     };
+  };
+
+  testHostFile = {
+    expr = builtins.fromJSON (host {}).environment.etc."omninix/info.json".text == data;
+    expected = true;
   };
 
   testRevisions = {
