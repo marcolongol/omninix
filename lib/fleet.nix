@@ -17,7 +17,6 @@
     extraHomeModules = {};
     extraOverlays = {};
 
-    secretsPath = null;
     allowUnfree = false;
     defaultSystem = "x86_64-linux";
     hostSystems = {};
@@ -25,13 +24,6 @@
     hostInputs = {};
     userInputs = {};
   };
-
-  # sops encrypts values, not key names: no decryption needed.
-  sopsKeys = file:
-    lib.filter (key: key != "sops") (lib.concatMap (line: let
-      key = builtins.match "([A-Za-z0-9_.-]+):.*" line;
-    in
-      lib.optionals (key != null) key) (lib.splitString "\n" (builtins.readFile file)));
 
   mkFleet = settings: let
     s = defaults // settings;
@@ -49,16 +41,7 @@
     homeModules = o.withExtras "homeModules" s.homeModules s.extraHomeModules;
     sharedHomeModules = lib.attrValues profiles ++ lib.attrValues homeModules;
 
-    secretFile = name: let
-      file = s.secretsPath + "/${name}.yaml";
-    in
-      if s.secretsPath != null && builtins.pathExists file
-      then file
-      else null;
-
     darwinHosts = lib.filterAttrs (name: _: isDarwin name) s.hosts;
-
-    sharedSecretsFile = secretFile "shared";
 
     errors =
       lib.optional (unknownSettings != []) "unknown settings: ${toString unknownSettings}"
@@ -66,8 +49,6 @@
       (o.unknownNamesIn s.hosts {inherit (s) hostSystems hostInputs;})
       ++ lib.mapAttrsToList (option: names: "${option} names unknown user(s): ${toString names}")
       (o.unknownNamesIn s.users {inherit (s) userSystems userInputs;})
-      ++ lib.optional (s.secretsPath != null && !(inputs ? sops-nix))
-      "secretsPath needs a sops-nix flake input"
       ++ lib.optional ((s.users != {} || (sharedHomeModules != [] && s.hosts != {})) && !(inputs ? home-manager))
       "Home Manager modules need a home-manager flake input (user files: ${toString (lib.attrNames s.users)}; shared home modules: ${toString (lib.length sharedHomeModules)})"
       ++ lib.optional (darwinHosts != {} && !(inputs ? nix-darwin)) ''
@@ -79,10 +60,8 @@
           };'';
     unknownSettings = lib.attrNames (removeAttrs settings (["inputs"] ++ lib.attrNames defaults));
   in {
-    inherit inputs errors secretFile systemOf userSystemOf darwinHosts sharedSecretsFile;
-
-    sharedSecrets = lib.optionals (sharedSecretsFile != null) (sopsKeys sharedSecretsFile);
-    inherit (s) users packages secretsPath allowUnfree;
+    inherit inputs errors systemOf userSystemOf darwinHosts;
+    inherit (s) users packages allowUnfree;
 
     nixosHosts = lib.filterAttrs (name: _: !(isDarwin name)) s.hosts;
 
@@ -98,9 +77,7 @@
         ++ lib.attrValues (o.withExtras "darwinModules" s.darwinModules s.extraDarwinModules);
     };
 
-    homeModulesFor = name: let
-      secret = secretFile "users/${name}";
-    in
+    homeModulesFor = name:
       sharedHomeModules
       ++ lib.optional (s.users ? ${name}) s.users.${name}
       ++ [
@@ -115,10 +92,7 @@
         }
         ../modules/shared/requirements.nix
         ../modules/home/persistence.nix
-        # `inputs` is a special argument here, so imports may depend on it.
-        ({inputs, ...}: {imports = lib.optional (inputs ? sops-nix) inputs.sops-nix.homeManagerModules.sops;})
-      ]
-      ++ lib.optional (secret != null) {sops.defaultSopsFile = lib.mkDefault secret;};
+      ];
 
     overlays = o.allOverlays {
       inherit inputs;
@@ -132,6 +106,6 @@
     then value
     else throw "OmniNix: ${lib.concatStringsSep "\nOmniNix: " fleet.errors}";
 in {
-  inherit mkFleet check sopsKeys;
+  inherit mkFleet check;
   fleetDefaults = defaults;
 }

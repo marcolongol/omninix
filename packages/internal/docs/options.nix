@@ -25,11 +25,7 @@
     .optionsCommonMark;
 
   settings = extra:
-    {
-      inherit inputs;
-      secretsPath = ../../../tests/suites/secrets/secrets;
-    }
-    // extra;
+    {inherit inputs;} // extra;
 
   nixos = extra:
     (lib.omninix.mkNixosConfigurations (settings ({
