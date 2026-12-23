@@ -46,8 +46,8 @@
     .example
     .options;
 
-  home =
-    (lib.omninix.mkHomeConfigurations (settings {users.example.home.stateVersion = "26.11";}))
+  home = extra:
+    (lib.omninix.mkHomeConfigurations (settings ({users.example.home.stateVersion = "26.11";} // extra)))
     .example
     .options;
 
@@ -76,11 +76,16 @@ in {
   home = {
     title = "User options (Home Manager)";
     intro = "Set in a user file, a profile or a Home Manager module.";
-    page = render {inherit (home) omninix;};
+    page = render {inherit (home {}) omninix;};
   };
   roles = {
     title = "Shipped roles";
     intro = "Roles that come with OmniNix. Add them by name, e.g. `extraRoles = {inherit (omninix.roles) impermanent;};`.";
     page = render {inherit (nixos {inherit (inputs.self) roles;}) roles;};
+  };
+  profiles = {
+    title = "Shipped profiles";
+    intro = "Profiles that come with OmniNix. Add them by name, e.g. `extraProfiles = {inherit (omninix.profiles) sops;};`.";
+    page = render {inherit (home {inherit (inputs.self) profiles;}) profiles;};
   };
 }

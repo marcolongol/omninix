@@ -24,3 +24,4 @@
 - [Host options (nix-darwin)](options/darwin.md)
 - [User options (Home Manager)](options/home.md)
 - [Shipped roles](options/roles.md)
+- [Shipped profiles](options/profiles.md)
