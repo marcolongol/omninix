@@ -132,6 +132,35 @@ in {
     };
   };
 
+  testWipeWarnsAboutLockout = {
+    expr = let
+      warned = extra:
+        lib.any (lib.hasInfix "no password in the config for bob")
+        (wipe {
+          imports = [extra];
+          omninix.hostUsers.bob.enable = true;
+        })
+        .warnings;
+      key = {users.users.bob.openssh.authorizedKeys.keys = ["ssh-ed25519 fake"];};
+    in {
+      nothing = warned {};
+      password = warned {users.users.bob.initialPassword = "x";};
+      key = warned {
+        imports = [key];
+        services.openssh.enable = true;
+      };
+      keyWithoutSshd = warned key;
+      noWipe = warned {roles.impermanent.wipe.enable = lib.mkForce false;};
+    };
+    expected = {
+      nothing = true;
+      password = false;
+      key = false;
+      keyWithoutSshd = true;
+      noWipe = false;
+    };
+  };
+
   testWipeGuards = {
     expr = let
       ready = {

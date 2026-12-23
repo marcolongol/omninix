@@ -42,6 +42,13 @@
   deviceUnit = d: "${utils.escapeSystemdPath d}.device";
   rootDevice = root.device or null;
   checkRootDevice = rootDevice != null && rootDevice != cfg.wipe.device;
+
+  # The wipe takes /etc/shadow with it: only what's in the config still logs in.
+  lockedOut = lib.attrNames (lib.filterAttrs (_: u:
+    u.isNormalUser
+    && lib.all (p: p == null) [u.hashedPasswordFile u.hashedPassword u.initialHashedPassword u.initialPassword u.password]
+    && !(config.services.openssh.enable && u.openssh.authorizedKeys.keys ++ u.openssh.authorizedKeys.keyFiles != []))
+  config.users.users);
   waitFor = [(deviceUnit cfg.wipe.device)] ++ lib.optional checkRootDevice (deviceUnit rootDevice);
 in {
   options.roles.impermanent = {
@@ -114,6 +121,12 @@ in {
     })
 
     (lib.mkIf cfg.wipe.enable {
+      warnings = lib.optional (lockedOut != []) ''
+        OmniNix: roles.impermanent.wipe: no password in the config for ${toString lockedOut}. The wipe
+        deletes /etc/shadow, so a password set with passwd is lost and they can't log in after a reboot.
+        Set one, e.g. users.users.<name>.hashedPasswordFile.
+      '';
+
       assertions = [
         {
           assertion = cfg.wipe.acknowledgeDataLoss;

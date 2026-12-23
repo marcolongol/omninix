@@ -100,7 +100,8 @@ a password. The wipe then deletes everything not in `/persist` on the next boot.
 That includes passwords set with `passwd`, which are in `/etc/shadow`. **Before
 turning on `wipe`, set your password in the config**
 ([Passwords and secrets](secrets.md#passwords)), or you can't log in with it
-after the next boot.
+after the next boot. The build warns about users with neither a password in the
+config nor an SSH key they can log in with.
 
 1. Copy the live state into `/persist` **before** enabling the role:
 
