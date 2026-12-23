@@ -47,10 +47,13 @@ OmniNix sets, and the host can override:
 - `omninix-info`, a command showing what the host was built from and what
   it's running: roles, users and their profiles, the config's commit and how
   old nixpkgs is, the generation, whether a reboot is due (`--json` for
-  scripts). It also sets `system.configurationRevision` to the commit, so
-  every commit is a new system for every host. `omninix.info.enable = false`
-  turns both off; `omninix.info.fancy = false` keeps the command but draws
-  it without gum (about 15 MiB).
+  scripts). What's known when the host is built is in
+  `/etc/omninix/info.json`, so on any host with that file
+  `nix run github:marcolongol/omninix#omninix-info` works too. OmniNix also
+  sets `system.configurationRevision` to the commit, so every commit is a new
+  system for every host. `omninix.info.enable = false` turns all of this off;
+  `omninix.info.fancy = false` keeps the command but draws it without gum
+  (about 15 MiB).
 
 Host files receive `hostName` and `inputs` (your flake's inputs) as arguments.
 

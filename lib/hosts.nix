@@ -43,7 +43,10 @@
           nixpkgs.hostPlatform = lib.mkDefault (fleet.systemOf hostName);
         }
         (lib.omninix.nixpkgsModule {inherit (fleet) overlays allowUnfree;})
-        (lib.modules.importApply ../modules/shared/info {omninixRevision = lib.omninix.revision;})
+        (lib.modules.importApply ../modules/shared/info.nix {
+          omninixRevision = lib.omninix.revision;
+          omninixPackages = lib.omninix.ownPackages;
+        })
       ]
       ++ platform.extraModules inputs
       ++ fleet.hostModules.${platform.name}

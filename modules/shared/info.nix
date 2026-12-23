@@ -1,4 +1,7 @@
-{omninixRevision}: {
+{
+  omninixRevision,
+  omninixPackages,
+}: {
   config,
   lib,
   pkgs,
@@ -31,10 +34,6 @@
       groups = config.users.users.${name}.extraGroups or [];
       profiles = enabledNames (config.home-manager.users.${name}.profiles or {});
     });
-    ports = {
-      tcp = config.networking.firewall.allowedTCPPorts or [];
-      udp = config.networking.firewall.allowedUDPPorts or [];
-    };
     secrets = lib.attrNames (config.sops.secrets or {});
   };
 in {
@@ -42,7 +41,7 @@ in {
     enable = lib.mkOption {
       type = lib.types.bool;
       default = true;
-      description = "Install `omninix-info` (`--json` for scripts), and set system.configurationRevision to the config's commit. Every commit is then a new system, even one that changes nothing for this host; turn this off to avoid that.";
+      description = "Install `omninix-info` (`--json` for scripts) and the `/etc/omninix/info.json` it reads, and set system.configurationRevision to the config's commit. Every commit is then a new system, even one that changes nothing for this host; turn this off to avoid that.";
     };
 
     fancy = lib.mkOption {
@@ -61,12 +60,12 @@ in {
   };
 
   config = lib.mkIf cfg.enable {
-    environment.systemPackages = [
-      (pkgs.callPackage ./command.nix {
-        inherit (cfg) fancy;
-        info = cfg.data;
-      })
+    # First, so the fleet's own overlays can override it.
+    nixpkgs.overlays = lib.mkBefore [
+      (final: prev: {inherit (omninixPackages final prev) omninix-info;})
     ];
+    environment.systemPackages = [(pkgs.omninix-info.override {inherit (cfg) fancy;})];
+    environment.etc."omninix/info.json".text = builtins.toJSON cfg.data;
     system.configurationRevision = lib.mkDefault (inputs.self.rev or inputs.self.dirtyRev or null);
   };
 }

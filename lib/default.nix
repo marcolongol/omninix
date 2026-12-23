@@ -9,7 +9,9 @@ inputs.nixpkgs.lib.extend (final: _: {
     // (import ./hosts.nix {lib = final;})
     // (import ./home.nix {lib = final;})
     // {
-      # OmniNix's own commit: `inputs` here are its own, not a consumer's.
+      # OmniNix's own commit and packages: `inputs` here are its own, not a
+      # consumer's.
       revision = inputs.self.shortRev or inputs.self.dirtyShortRev or "unknown";
+      ownPackages = inputs.self.overlays.packages;
     };
 })

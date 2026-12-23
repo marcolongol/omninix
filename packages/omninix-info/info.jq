@@ -38,8 +38,5 @@ else
        + ("profiles" | dim) + " " + (.value.profiles | list)
      | row($label)
    end),
-  (.ports | select(.tcp != [] or .udp != [])
-    | [(select(.tcp != []) | "tcp \(.tcp | list)"), (select(.udp != []) | "udp \(.udp | list)")]
-    | join(" · ") | row("ports")),
   (.secrets | select(. != []) | list | row("secrets"))
 end
