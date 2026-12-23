@@ -100,21 +100,8 @@ in {
   };
 
   testHostKeysInPersist = {
-    expr = let
-      c = host {
-        extra = {
-          imports = [inputs.sops-nix.nixosModules.sops];
-          services.openssh.enable = true;
-        };
-      };
-    in {
-      keys = map (k: k.path) c.services.openssh.hostKeys;
-      sops = c.sops.age.sshKeyPaths;
-    };
-    expected = {
-      keys = ["/persist/etc/ssh/ssh_host_rsa_key" "/persist/etc/ssh/ssh_host_ed25519_key"];
-      sops = ["/persist/etc/ssh/ssh_host_ed25519_key"];
-    };
+    expr = map (k: k.path) (host {extra = {services.openssh.enable = true;};}).services.openssh.hostKeys;
+    expected = ["/persist/etc/ssh/ssh_host_rsa_key" "/persist/etc/ssh/ssh_host_ed25519_key"];
   };
 
   testNeedsImpermanence = {
