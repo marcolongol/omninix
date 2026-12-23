@@ -9,6 +9,7 @@ its type and default:
 - [Host options (nix-darwin)](https://marcolongol.github.io/omninix/26.11/options/darwin.html)
 - [User options (Home Manager)](https://marcolongol.github.io/omninix/26.11/options/home.html)
 - [Shipped roles](https://marcolongol.github.io/omninix/26.11/options/roles.html)
+- [Shipped profiles](https://marcolongol.github.io/omninix/26.11/options/profiles.html)
 
 ## What your flake gets
 
@@ -56,12 +57,16 @@ And always, with the `home-manager` input: `home-manager.useGlobalPkgs` and
 
 A missing one is reported with what to add.
 
-## Shipped roles
+## Shipped roles and profiles
 
-Add them by name: `extraRoles = {inherit (omninix.roles) impermanent;};`.
+Add them by name, and enable them like your own:
+`extraRoles = {inherit (omninix.roles) impermanent;};`, or `extraProfiles` for a
+profile.
 
 - **`impermanent`**: an ephemeral root with a persistent `/persist`, and an
   optional btrfs root wipe ([Impermanence and root wipe](impermanence.md)).
+- **`sops`** (a role and a profile): sops-nix files picked up by name
+  ([sops files by name](secrets.md#sops-files-by-name)).
 
 ## Templates
 

@@ -51,3 +51,46 @@ at it:
   users.users.alice.hashedPasswordFile = config.sops.secrets.alice-password.path;
 }
 ```
+
+## sops files by name
+
+OmniNix ships a `sops` role and profile, both off until you enable them, that
+find your sops files by name. Import sops-nix as above, then add them:
+
+```nix
+omninix = {
+  extraRoles = {inherit (inputs.omninix.roles) sops;};
+  extraProfiles = {inherit (inputs.omninix.profiles) sops;};
+};
+```
+
+```nix
+# hosts/laptop/default.nix
+roles.sops = {
+  enable = true;
+  dir = ../../secrets;
+};
+```
+
+```nix
+# users/alice.nix
+profiles.sops = {
+  enable = true;
+  dir = ../secrets;
+};
+```
+
+Each file is used only if it exists:
+
+| File in `dir` | Becomes | From |
+|---|---|---|
+| `<host>.yaml` | the host's default sops file | the role |
+| `shared.yaml` | a secret on the host for each top-level key | the role |
+| `users/<user>.yaml` | the user's default sops file in Home Manager | the profile |
+
+So `sops.secrets.wifi-psk = {};` reads from the host's own file, and a secret in
+`shared.yaml` needs no declaration. Add its settings as usual
+(`sops.secrets.wifi-psk.owner = "wpa_supplicant";`).
+
+**Every host with the role on must be able to decrypt `shared.yaml`**, or it
+fails to activate. Leave the role off on a host that can't.
