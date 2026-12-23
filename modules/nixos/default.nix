@@ -53,8 +53,6 @@ in {
         extraGroups = cfg.defaultUserGroups ++ cfg.hostUsers.${name}.extraGroups;
       });
 
-      mutableUsers = lib.mkDefault false;
-
       allowNoPasswordLogin = lib.mkDefault bootstrapping;
     };
 

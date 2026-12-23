@@ -39,22 +39,8 @@ in {
     expected = ["networkmanager" "wheel"];
   };
 
-  testMutableUsersOffWithActiveUsers = {
+  testMutableUsersUntouched = {
     expr = (host (alice {})).users.mutableUsers;
-    expected = false;
-  };
-
-  testMutableUsersCanBeTurnedBackOn = {
-    expr =
-      (host {
-        imports = [(alice {})];
-        users.mutableUsers = true;
-      }).users.mutableUsers;
-    expected = true;
-  };
-
-  testMutableUsersUntouchedWithoutUsers = {
-    expr = (host {}).users.mutableUsers;
     expected = true;
   };
 
