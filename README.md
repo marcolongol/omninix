@@ -19,6 +19,8 @@ your own flakes or with anyone's. Secure defaults included.
 nix flake init -t github:marcolongol/omninix
 ```
 
+Not sure yet? [Try it in a VM first](docs/getting-started.md#try-it-in-a-vm-first).
+
 Documentation: **[marcolongol.github.io/omninix/26.11](https://marcolongol.github.io/omninix/26.11)**
 
 ## What it looks like

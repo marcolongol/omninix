@@ -2,6 +2,39 @@
 
 From nothing to a machine running your fleet.
 
+## Try it in a VM first
+
+Any NixOS host can run as a virtual machine, so you can look around before
+installing anything. You need an x86_64 Linux machine with Nix and flakes
+enabled; it doesn't have to run NixOS. In an empty directory:
+
+```bash
+nix flake init -t github:marcolongol/omninix
+git init && git add -A
+```
+
+Build the example host as a VM and start it:
+
+```bash
+nix run .#nixosConfigurations.example-host.config.system.build.vm
+```
+
+Log in as `example-user` with the password `omninix`, and run `omninix-info` to
+see what the host was built from. Change a role, a profile or the host, and run
+the command again to see the result. `sudo poweroff` stops the VM.
+
+- Without a graphical session, use the terminal:
+  `QEMU_KERNEL_PARAMS=console=ttyS0 nix run .#nixosConfigurations.example-host.config.system.build.vm -- -nographic`
+  (`Ctrl-a x` quits).
+- The VM keeps its disk in `example-host.qcow2`, in the directory you ran it
+  from. Delete that file to start afresh.
+- The VM ignores `hardware-configuration.nix`'s disks, so the placeholder is
+  fine. Your own hosts run the same way, by name, but a VM doesn't have the
+  host's SSH key, so secrets encrypted to that key won't decrypt in it.
+
+If you like it, the same directory is your fleet: carry on from
+[step 2](#2-make-it-your-machine).
+
 ## 1. Create the fleet
 
 ```bash
