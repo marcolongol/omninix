@@ -134,7 +134,9 @@ rest of the config:
 users.users = lib.genAttrs config.omninix.activeUsers (_: {extraGroups = ["docker"];});
 ```
 
-`config.omninix.activeUsers` lists the users enabled on the host.
+`config.omninix.activeUsers` lists the users enabled on the host. Use it for
+system options like `users.users`. For Home Manager settings, don't loop over it
+to set `home-manager.users`; use `home-manager.sharedModules`, below.
 
 ### A role with a home side
 
