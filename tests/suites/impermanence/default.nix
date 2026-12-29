@@ -90,6 +90,75 @@ in {
     expected = [".ssh"];
   };
 
+  testHomeModes = {
+    expr = let
+      p =
+        (host {
+          extra.home-manager.users.alice.omninix.persistence = {
+            directories = [
+              {
+                directory = "Public";
+                mode = "0755";
+              }
+            ];
+            files = [
+              ".config/app.json"
+              {
+                file = ".cache/app.json";
+                parentDirectory.mode = "0755";
+              }
+            ];
+          };
+        }).home-manager.users.alice.home.persistence."/persist";
+    in {
+      directories = lib.listToAttrs (map (d: lib.nameValuePair d.directory d.mode) p.directories);
+      files = lib.listToAttrs (map (f: lib.nameValuePair f.file f.parentDirectory.mode) p.files);
+    };
+    expected = {
+      directories = {
+        ".ssh" = "0700";
+        "Public" = "0755";
+      };
+      files = {
+        ".config/app.json" = "0700";
+        ".cache/app.json" = "0755";
+      };
+    };
+  };
+
+  testSystemSettings = {
+    expr = let
+      p =
+        (host {
+          extra.omninix.persistence = {
+            directories = [
+              "/var/lib/docker"
+              {
+                directory = "/var/lib/app";
+                mode = "0700";
+              }
+            ];
+            files = [
+              {
+                file = "/etc/app.key";
+                parentDirectory.mode = "0700";
+              }
+            ];
+          };
+        }).environment.persistence."/persist";
+      dirs = lib.listToAttrs (map (d: lib.nameValuePair d.directory d.mode) p.directories);
+    in {
+      docker = dirs."/var/lib/docker";
+      app = dirs."/var/lib/app";
+      key = (lib.findFirst (f: f.file == "/etc/app.key") null p.files).parentDirectory.mode;
+    };
+    expected = {
+      docker = "0755";
+      app = "0700";
+      key = "0700";
+    };
+  };
+
   testStandaloneHomeHasOption = {
     expr =
       (lib.omninix.mkHomeConfigurations {

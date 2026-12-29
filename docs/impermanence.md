@@ -20,6 +20,23 @@ omninix.persistence.directories = [".ssh" "Documents"];
 omninix.persistence.files = [".zsh_history"];
 ```
 
+An entry can also be a set, with any setting impermanence has for a
+[directory or file](https://github.com/nix-community/impermanence#nixos):
+
+```nix
+omninix.persistence.directories = [
+  ".ssh"
+  {
+    directory = "Public";
+    mode = "0755";
+  }
+];
+```
+
+Folders created in a home get mode `0700` unless you set another one; system
+folders get impermanence's default, `0755`. Modes only apply when a folder is
+first created, so changing one later doesn't touch what's already in `/persist`.
+
 On a host with the role on, system paths are kept in `/persist`, and each
 user's in `/persist/home/<user>`. Everywhere else the lists do nothing, so
 shared profiles can always declare them.
